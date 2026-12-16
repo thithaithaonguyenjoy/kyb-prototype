@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request information prototype</title>
+<meta name="claude:search" content="An interactive coded prototype of a KYB compliance tool: an entity details page with a document requirements table whose rows can be filtered by status and people, selected, expand to show previous document versions, open a document viewer to verify or reject the latest version, and show the reason a document was rejected, a Manage Document Types drawer and a Request Information drawer. You filter, search, create and update document types, choose which ones the entity needs, then pick documents, contacts and shareholders from searchable multi-select dropdowns and create a request link. It looks like a shipped B2B admin product with an indigo accent, tags, tables, drawers, modals and toasts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--primary:#3730a3;--primary-bg:#eeecfb;--primary-hover:#4338ca;--ink:#1f2937;--ink2:#4b5563;--muted:#6b7280;--ph:#b0b4bc;--border:#d2d5db;--border2:#e8eaed;--split:#eeeff1;--layout:#f3f4f5;--white:#fff;--head:#fafbfc;--err:#e02424;--r:6px;--shadow:0 6px 16px #00000014,0 3px 6px -4px #0000001f,0 9px 28px 8px #0000000d;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--layout);color:var(--ink);font:14px/22px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.ico{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+<symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="1"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 8v8M9 11l3-3 3 3M9 13l3 3 3-3"/></symbol>
+<symbol id="i-rot" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></symbol>
+<symbol id="i-vmore" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+<symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.2 2.8 2.8L16 9.6"/></symbol>
+<symbol id="i-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></symbol>
+<symbol id="i-settings2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></symbol>
+</svg>
+
+<style>
+.strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 20px;background:var(--ink);color:#e5e7eb;font-size:13px;line-height:20px}
+.strip b{color:#fff;font-weight:600}
+.strip span{color:#9ca3af}
+.strip button{margin-left:auto;background:none;border:1px solid #4b5563;color:#e5e7eb;border-radius:var(--r);padding:4px 12px;min-height:32px}
+.strip button:hover{border-color:#9ca3af}
+</style>
+<div class="strip"><b>Aptvise KYB · Entity documents</b><span>Interactive prototype with sample data. Try “Manage Document Types” and “Request Information” in Document Requirements.</span><button id="resetAll" type="button">Reset prototype</button></div>
+
+<style>
+.app{display:grid;grid-template-columns:72px minmax(0,1fr);min-height:calc(100vh - 41px)}
+.side{background:var(--white);border-right:1px solid var(--border2);display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px}
+.side .nav{display:flex;flex-direction:column;align-items:center;gap:2px;width:56px;padding:8px 0;border-radius:8px;color:var(--ink2);font-size:11px;line-height:18px;font-weight:500}
+.side .nav.on{background:var(--primary-bg);color:var(--primary)}
+.side .ico{width:20px;height:20px}
+.side .sp{flex:1}
+.side .logo{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#fb923c);display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px}
+.side .tb{background:none;border:0;color:var(--muted);width:40px;height:40px;border-radius:8px;display:grid;place-items:center}
+.side .tb:hover{background:var(--layout)}
+.main{display:flex;flex-direction:column}
+.hdr{background:var(--white);padding:16px 24px 0;border-bottom:1px solid var(--border2)}
+.hdr .row{display:flex;align-items:center;gap:12px}
+.hdr h1{margin:0;font-size:24px;line-height:32px;font-weight:600;flex:1}
+.icobtn{background:none;border:0;width:32px;height:32px;border-radius:var(--r);display:grid;place-items:center;color:var(--ink)}
+.icobtn:hover{background:var(--layout)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:32px;padding:4px 15px;border-radius:var(--r);border:1px solid var(--border);background:var(--white);font-weight:400;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.pri:hover{background:var(--primary-hover);color:#fff}
+.btn.soft{background:var(--primary-bg);border-color:transparent;color:var(--primary)}
+.btn.soft:hover{background:#e0ddf8}
+.btn.out{border-color:var(--primary);color:var(--primary)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.meta{display:flex;flex-wrap:wrap;gap:4px 24px;margin:4px 0 12px 44px;color:var(--ink2)}
+.meta b{font-weight:500;color:var(--ink)}
+.meta a{color:var(--primary);text-decoration:none}
+.tabs{display:flex;gap:32px;overflow-x:auto}
+.tabs button{background:none;border:0;padding:8px 0;border-bottom:2px solid transparent;color:var(--ink);white-space:nowrap}
+.tabs button.on{color:var(--primary);border-color:var(--primary);font-weight:500}
+.content{padding:20px 24px 48px;display:flex;flex-direction:column;gap:16px}
+.content h2{margin:0;font-size:20px;line-height:28px;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.card{background:var(--white);border-radius:8px;padding:16px}
+.card h3{margin:0 0 8px;font-size:16px;line-height:24px;font-weight:600}
+.checks{display:flex;flex-wrap:wrap;gap:8px 24px;color:var(--primary)}
+.checks span{display:inline-flex;align-items:center;gap:6px}
+.subtabs{display:flex;gap:24px;border-bottom:1px solid var(--border2)}
+.subtabs button{background:none;border:0;padding:6px 4px;border-bottom:2px solid transparent;min-height:36px}
+.subtabs button.on{color:var(--primary);border-color:var(--primary)}
+.muted{color:var(--muted)}
+</style>
+<div class="app">
+  <nav class="side" aria-label="Main">
+    <button class="tb" type="button" aria-label="Collapse menu"><svg class="ico"><use href="#i-panel"/></svg></button>
+    <span class="nav on"><svg class="ico"><use href="#i-building"/></svg>Entities</span>
+    <span class="sp"></span>
+    <span class="logo" aria-hidden="true">A</span>
+    <button class="tb" type="button" aria-label="Settings"><svg class="ico"><use href="#i-gear"/></svg></button>
+    <button class="tb" type="button" aria-label="Log out"><svg class="ico"><use href="#i-out"/></svg></button>
+  </nav>
+  <div class="main">
+    <header class="hdr">
+      <div class="row">
+        <button class="icobtn" type="button" aria-label="Back to entities"><svg class="ico"><use href="#i-left"/></svg></button>
+        <h1>Athr Corporate Services PTE. LTD.</h1>
+        <button class="btn out" type="button"><svg class="ico"><use href="#i-note"/></svg>2 Notes</button>
+        <button class="btn" type="button" aria-label="More actions" style="padding:4px 8px"><svg class="ico"><use href="#i-more"/></svg></button>
+      </div>
+      <div class="meta"><span><b>UEN:</b> 123456789F</span><span><b>Country:</b> 🇸🇬 Singapore</span><span><b>Account Manager:</b> Joe Doe</span><span><b>Business Profile:</b> <a href="#">View File</a></span></div>
+      <div class="tabs" role="tablist"><button type="button">Overview</button><button type="button">Officers</button><button type="button">Shareholders</button><button type="button" class="on">KYC / KYB</button><button type="button">Contacts</button></div>
+    </header>
+    <section class="content">
+      <h2>Overall</h2>
+      <div class="cards">
+        <div class="card"><h3>Completion checklist</h3><div class="checks"><span><svg class="ico"><use href="#i-box"/></svg>Review Document</span><span><svg class="ico"><use href="#i-box"/></svg>KYC</span><span><svg class="ico"><use href="#i-box"/></svg>AML Screening</span><span><svg class="ico"><use href="#i-box"/></svg>Risk Assessment</span></div></div>
+        <div class="card"><h3>Sanction screening</h3><div class="muted" id="screenNote">No screening has been run for this entity</div></div>
+      </div>
+      <div class="subtabs"><button type="button">Cases</button><button type="button" class="on">Documents</button></div>
+
+<style>
+.tcard{background:var(--white);border-radius:8px;overflow:hidden}
+.thead{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px}
+.thead h3{margin:0;font-size:16px;line-height:24px;font-weight:600;display:flex;align-items:center;gap:8px;flex:1;white-space:nowrap}
+.cnt{display:inline-block;padding:0 7px;border:1px solid var(--border);border-radius:4px;background:var(--layout);font-size:12px;line-height:20px;font-weight:400}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1180px}
+th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--border2);white-space:nowrap}
+th{background:var(--head);font-weight:500;font-size:14px}
+td{background:var(--white);transition:background .12s}
+tbody tr:hover td{background:#f7f7fb}
+.c1{position:sticky;left:0;z-index:1;width:48px}
+.c2{position:sticky;left:48px;z-index:1;min-width:300px}
+th.c1,th.c2{z-index:2}
+.scroll.sh .c2{box-shadow:6px 0 8px -6px #00000026}
+.dcell{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.xbtn{flex:none;width:24px;height:24px;margin:-4px -4px -4px 0;border:0;background:none;border-radius:4px;display:grid;place-items:center;color:var(--ink2)}
+.xbtn:hover{background:var(--layout);color:var(--primary)}
+.xbtn svg{width:16px;height:16px;fill:var(--white);stroke:currentColor;stroke-width:1;stroke-linecap:round}
+tr.ver td{background:#f0f5ff;animation:verIn .12s ease-out}
+tr.ver:hover td{background:#e6edff}
+tr.ver td.c2{padding-left:40px}
+@keyframes verIn{from{opacity:0}}
+td.doc a{color:var(--primary);text-decoration:none}
+td.doc a:hover{text-decoration:underline}
+td.doc .lnk{font-size:14px}
+.rcb{width:16px;height:16px;margin:0;vertical-align:middle;accent-color:var(--primary);cursor:pointer}
+.rcb:disabled{cursor:not-allowed}
+tr.sel td{background:#f7f6fe}
+.filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;padding:0 16px 16px}
+.fl{display:flex;flex-direction:column;gap:8px;width:min(240px,100%)}
+.ms{position:relative}
+.ms .trig{min-height:32px;padding:3px 30px 3px 4px;position:relative;gap:4px;overflow:hidden;flex-wrap:nowrap}
+.ms .trig .ph{color:var(--ph);padding-left:7px;white-space:nowrap}
+.ms .trig>.ico{position:absolute;right:11px;top:8px;color:var(--ph);transition:transform .15s}
+.ms .trig.open>.ico{transform:rotate(180deg)}
+.chip{display:inline-flex;align-items:center;gap:2px;max-width:150px;padding:0 4px 0 8px;border-radius:4px;background:var(--layout);font-size:12px;line-height:22px;white-space:nowrap}
+.chip span{overflow:hidden;text-overflow:ellipsis}
+.chip button{border:0;background:none;width:18px;height:18px;display:grid;place-items:center;border-radius:3px;color:var(--muted);padding:0}
+.chip button:hover{background:#e5e7eb;color:var(--ink)}
+.chip button .ico{width:12px;height:12px}
+.more{font-size:12px;color:var(--ink2);white-space:nowrap;padding:0 4px}
+.ms .dd{min-width:100%;width:max-content;max-width:320px}
+.clr{border:0;background:none;color:var(--primary);min-height:32px;padding:0 4px}
+.clr:hover{text-decoration:underline}
+td.none{text-align:center;padding:40px 16px;color:var(--muted);white-space:normal}
+td.none .clr{display:inline}
+.picked{align-self:center;margin-right:8px;color:var(--ink)}
+.picked b{font-weight:600}
+.tagbtn{cursor:pointer;font:inherit;font-size:12px;line-height:20px}
+.tagbtn:hover{background:#ffe4e4;border-color:#fca5a5}
+.vlink{color:var(--primary)}
+.dname{color:var(--ink);cursor:default}
+.vlatest{margin-left:8px;font-size:12px;line-height:20px;padding:0 7px;border-radius:4px;background:var(--primary-bg);color:var(--primary)}
+.cb{width:16px;height:16px;border:1px solid var(--border);border-radius:4px;display:inline-block;vertical-align:middle;background:var(--white)}
+.tag{display:inline-block;padding:0 7px;border-radius:4px;border:1px solid;font-size:12px;line-height:20px}
+.t-none{background:#f3f4f5;border-color:var(--border);color:var(--ink)}
+.t-pend{background:#f9f0ff;border-color:#d3adf7;color:#531dab}
+.t-delay{background:#fffbe6;border-color:#ffe58f;color:#ad6800}
+.t-rev{background:#e6f4ff;border-color:#91caff;color:#0958d9}
+.t-rej{background:#fff2f2;border-color:#fecaca;color:var(--err)}
+.t-ok{background:#e6fff7;border-color:#87e8cc;color:#0b7a58}
+tr.fresh td{animation:fresh 2.4s var(--ease)}
+@keyframes fresh{0%,40%{background:var(--primary-bg)}100%{background:var(--white)}}
+</style>
+      <div class="tcard">
+        <div class="thead">
+          <h3>Document Requirements <span class="cnt" id="docCount">7</span></h3>
+          <div class="acts">
+            <span class="picked" id="pickedN" hidden aria-live="polite"></span>
+            <button class="btn soft" type="button" id="openManage"><svg class="ico"><use href="#i-settings2"/></svg>Manage Document Types</button>
+            <button class="btn soft" type="button"><svg class="ico"><use href="#i-upload"/></svg>Upload Documents</button>
+            <button class="btn soft" type="button" id="openReq"><svg class="ico"><use href="#i-send"/></svg>Request Information</button>
+          </div>
+        </div>
+        <div class="filters" role="group" aria-label="Filter documents">
+          <div class="fl"><span class="flab" id="fl-s">Status</span><div class="ms" id="fStatus" data-label="Status"></div></div>
+          <div class="fl"><span class="flab" id="fl-by">Submitted By</span><div class="ms" id="fBy" data-label="Submitted By"></div></div>
+          <div class="fl"><span class="flab" id="fl-rb">Requested By</span><div class="ms" id="fRb" data-label="Requested By"></div></div>
+          <button class="clr" type="button" id="clearF" hidden>Clear filters</button>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="c1" style="width:48px"><input type="checkbox" class="rcb" id="pickAll" aria-label="Select all documents"></th><th class="c2">Document Type</th><th>Status</th><th>Submitted By</th><th>Submitted On</th><th>Deadline</th><th>Requested On</th><th>Requested By</th><th>Last Reviewed By</th><th>Last Reviewed On</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<style>
+.backdrop{position:fixed;inset:0;background:#0000004d;opacity:0;pointer-events:none;transition:opacity .25s var(--ease);z-index:40}
+.backdrop.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(736px,100%);background:var(--white);box-shadow:-6px 0 16px #00000014,-3px 0 6px -4px #0000001f;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s var(--ease);z-index:50}
+.drawer.on{transform:none}
+.drawer.lv2{z-index:70}
+.backdrop.lv2{z-index:60;background:transparent}
+.dh{display:flex;align-items:flex-start;gap:12px;padding:16px 24px;border-bottom:1px solid var(--split)}
+.dh .t{flex:1}
+.dh h2{margin:0;font-size:16px;line-height:24px;font-weight:600}
+.dh p{margin:0;color:var(--ink2)}
+.db{flex:1;overflow-y:auto;padding:16px 24px 32px;display:flex;flex-direction:column;gap:24px;overscroll-behavior:contain}
+.df{display:flex;justify-content:flex-end;gap:8px;padding:8px 16px;border-top:1px solid var(--split);background:var(--white)}
+.alert{display:flex;gap:8px;padding:8px 12px;border:1px solid #91caff;background:#e6f4ff;border-radius:var(--r);color:var(--ink)}
+.alert .ico{color:#1677ff;margin-top:3px}
+.alert.err{border-color:#fecaca;background:#fff2f2}
+.alert.err .ico{color:var(--err)}
+.sec h3{margin:0 0 16px;font-size:16px;line-height:24px;font-weight:600}
+.field{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:560px){.frow{grid-template-columns:minmax(0,1fr)}}
+.flabel{display:flex;align-items:center;gap:8px;font-weight:400}
+.ftag{display:inline-block;padding:0 7px;border-radius:4px;background:var(--primary-bg);color:var(--primary);font-size:12px;line-height:20px;font-variant-numeric:tabular-nums}
+</style>
+<div class="backdrop" id="bd1"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" aria-hidden="true">
+  <div class="dh"><div class="t"><h2 id="dTitle">Request Information</h2><p>Athr Corporate Services PTE. LTD.</p></div><button class="icobtn" type="button" id="closeReq" aria-label="Close"><svg class="ico" style="width:20px;height:20px"><use href="#i-x"/></svg></button></div>
+  <div class="db" id="dBody">
+    <div class="alert"><svg class="ico"><use href="#i-info"/></svg><div>Automatic AML screening for this entity and all its corporate shareholders (if any selected) will be triggered as soon as the request is sent.</div></div>
+
+<style>
+.sel{position:relative}
+.trig{display:flex;align-items:center;gap:8px;min-height:32px;padding:4px 11px;border:1px solid var(--border);border-radius:var(--r);background:var(--white);cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.trig:hover{border-color:var(--primary)}
+.trig.open{border-color:var(--primary);box-shadow:0 0 0 2px #3730a31a}
+.trig input{flex:1;border:0;outline:0;padding:0;background:none;font-size:14px;cursor:pointer}
+.trig input::placeholder{color:var(--ph)}
+.trig .ico{color:var(--ph)}
+.dd{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--white);border-radius:8px;box-shadow:var(--shadow);padding:4px;z-index:5;max-height:264px;overflow-y:auto;animation:ddIn .12s ease-out;transition:opacity .12s ease-out}
+.dd.fading{opacity:0;transition:opacity .3s ease-in}
+.dd.up{top:auto;bottom:calc(100% + 4px)}
+@keyframes ddIn{from{opacity:0}}
+.opt{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:4px;cursor:pointer;min-height:36px}
+.opt .l{flex:1}
+.opt small{color:var(--muted);font-size:12px}
+.opt{transition:background .12s}
+.opt.act{background:var(--layout)}
+.opt.on{background:var(--primary-bg);font-weight:600}
+.opt.on.act{background:#e2dff7}
+.opt.on .ico{color:var(--primary)}
+.opt .ico{visibility:hidden}
+.opt.on .ico{visibility:visible}
+.empty{padding:12px;color:var(--muted);text-align:center}
+.list{display:flex;flex-direction:column}
+.it{display:flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;border-radius:var(--r);overflow:hidden;max-height:80px;transition:max-height .16s ease-out,opacity .16s ease-out,padding .16s ease-out}
+.it.leave{max-height:0;opacity:0;padding-top:0;padding-bottom:0}
+.it.enter{animation:itIn .16s ease-out}
+@keyframes itIn{from{opacity:0}}
+.rm{background:none;border:0;width:28px;height:28px;border-radius:4px;display:grid;place-items:center;color:var(--primary);flex:none}
+.rm:hover{background:var(--primary-bg)}
+.it .nm{display:flex;flex-direction:column;flex:1}
+.it a{color:var(--primary);text-decoration:none;font-weight:400}
+.it .ds{font-size:12px;line-height:20px;color:var(--ink2)}
+.it .role{font-size:12px;color:var(--ink2);margin-left:8px}
+.it .bi{color:var(--primary);width:24px;height:24px}
+.it .uen{font-size:12px;line-height:20px;color:var(--ink2)}
+.it .uen b{font-weight:600;color:var(--ink)}
+.emptyl{padding:8px 8px 0;color:var(--muted);font-size:12px}
+.go{background:none;border:0;width:32px;height:32px;border-radius:4px;display:grid;place-items:center;color:var(--primary)}
+.go:hover{background:var(--primary-bg)}
+</style>
+    <section class="sec" aria-labelledby="s1"><h3 id="s1">1. Select Requirements</h3><div id="reqErr"></div><div id="pickers"></div></section>
+
+<style>
+.inp{position:relative}
+.inp input,.inp textarea{width:100%;border:1px solid var(--border);border-radius:var(--r);padding:4px 11px;min-height:32px;background:var(--white);font-size:14px;transition:border-color .15s,box-shadow .15s}
+.inp textarea{min-height:88px;resize:vertical;padding:6px 11px}
+.inp input:hover,.inp textarea:hover{border-color:var(--primary)}
+.inp input:focus,.inp textarea:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 2px #3730a31a}
+.inp .c{position:absolute;right:11px;top:5px;font-size:14px;color:var(--ph);pointer-events:none}
+.inp input.wc{padding-right:64px}
+.inp.ta textarea{padding-bottom:26px;display:block}
+.inp.ta .c{top:auto;bottom:5px;right:24px;font-size:12px;line-height:20px}
+.inp.bad input{border-color:var(--err)}
+.inp.bad input:focus{box-shadow:0 0 0 2px #e024241a}
+.msg{color:var(--err);font-size:14px;margin-top:-2px}
+.req{color:var(--err)}
+.cnt2{text-align:right;font-size:12px;color:var(--ph);margin-top:-4px}
+.sw{display:flex;align-items:center;gap:10px;cursor:pointer}
+.sw input{appearance:none;width:44px;height:22px;border-radius:100px;background:#b0b4bc;position:relative;margin:0;cursor:pointer;transition:background .2s;flex:none}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #00230b33;transition:transform .2s var(--ease)}
+.sw input:checked{background:var(--primary)}
+.sw input:checked::after{transform:translateX(22px)}
+.inp.date>.ico{position:absolute;left:11px;top:8px;color:var(--ph);pointer-events:none}
+.inp.date input{padding-left:34px}
+.inp.bad input{border-color:var(--err)}
+.deliv{display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);gap:0 12px;align-items:start;margin-top:16px}
+.deliv .field{margin:0}
+.deliv .flabel .ico{color:var(--muted);width:14px;height:14px}
+.deliv .arr{height:32px;margin-top:30px;display:grid;place-items:center;color:var(--ph)}
+.deliv .arr .ico{width:16px;height:16px}
+.deliv[hidden]{display:none!important}
+@media(max-width:560px){.deliv{grid-template-columns:minmax(0,1fr)}.deliv .arr{display:none}.deliv .field+.field{margin-top:12px}}
+.hint{color:var(--muted);font-size:12px;line-height:20px}
+</style>
+    <section class="sec" aria-labelledby="s2"><h3 id="s2">2. Define Request Form Details</h3>
+      <div class="field"><label class="flabel" for="fName">Form Name <span class="req">*</span></label><div class="inp" id="nameWrap"><input id="fName" class="wc" maxlength="50" placeholder="Enter form name" autocomplete="off"><span class="c" id="nameC">0/50</span></div><div class="msg" id="nameErr" hidden>Enter a form name so the client knows what this request is for.</div></div>
+      <div class="field"><label class="flabel" for="fDesc">Form Description</label><div class="inp ta"><textarea id="fDesc" maxlength="200" placeholder="Enter Description"></textarea><span class="c" id="descC">0/200</span></div></div>
+      <div class="field"><label class="flabel" for="fDate">Submission Deadline <span class="req">*</span></label><div class="inp date" id="dateWrap" style="max-width:240px"><svg class="ico"><use href="#i-cal"/></svg><input id="fDate" type="date" aria-describedby="dateErr"></div><div class="msg" id="dateErr" hidden>Choose the date the client must submit by.</div></div>
+    </section>
+    <section class="sec" aria-labelledby="s3"><h3 id="s3" style="margin-bottom:8px">3. Form Delivery</h3>
+      <p style="margin:0 0 16px;color:var(--ink2)">A secure link will be generated automatically.</p>
+      <label class="sw"><input type="checkbox" id="fMail" checked><span>Send via Email</span></label>
+      <div class="deliv" id="deliv">
+        <div class="field"><span class="flabel" id="sndL"><svg class="ico"><use href="#i-user"/></svg>Sender <span class="req">*</span></span><div class="ss" id="fSender" data-label="Sender"></div></div>
+        <div class="arr" aria-hidden="true"><svg class="ico"><use href="#i-right"/></svg></div>
+        <div class="field"><span class="flabel" id="rcpL"><svg class="ico"><use href="#i-user"/></svg>Recipient <span class="req">*</span></span><div class="ss" id="fRcp" data-label="Recipient"></div><div class="msg" id="rcpErr" hidden>Choose who should receive the request email.</div></div>
+      </div>
+    </section>
+  </div>
+  <div class="df"><button class="btn" type="button" id="cancelReq">Cancel</button><button class="btn pri" type="button" id="createReq">Create Request</button></div>
+</aside>
+
+<div class="backdrop lv2" id="bd2"></div>
+<aside class="drawer lv2" id="drawer2" role="dialog" aria-modal="true" aria-labelledby="d2Title" aria-hidden="true">
+  <div class="dh"><button class="icobtn" type="button" id="back2" aria-label="Back"><svg class="ico"><use href="#i-left"/></svg></button><div class="t"><h2 id="d2Title">Corporate shareholder</h2><p id="d2Sub"></p></div><button class="icobtn" type="button" id="close2" aria-label="Close"><svg class="ico" style="width:20px;height:20px"><use href="#i-x"/></svg></button></div>
+  <div class="db"><div class="alert"><svg class="ico"><use href="#i-info"/></svg><div>Choose which documents this shareholder must submit. AML screening runs on it automatically.</div></div><div id="d2List"></div></div>
+  <div class="df"><button class="btn" type="button" id="cancel2">Cancel</button><button class="btn pri" type="button" id="save2">Save</button></div>
+</aside>
+
+<style>
+.ck{display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--r);cursor:pointer}
+.ck:hover{background:var(--layout)}
+.ck input{width:16px;height:16px;accent-color:var(--primary);margin:0}
+.modal{position:fixed;inset:0;display:grid;place-items:start center;padding:100px 16px 16px;z-index:80;pointer-events:none}
+.mbox{width:min(448px,100%);background:var(--white);border-radius:8px;box-shadow:var(--shadow);padding:20px 24px;opacity:0;transform:translateY(-8px) scale(.98);transition:opacity .2s var(--ease),transform .2s var(--ease);pointer-events:none}
+.modal.on{pointer-events:auto}
+.modal.on .mbox{opacity:1;transform:none;pointer-events:auto}
+.mbox h2{margin:0 0 8px;font-size:16px;line-height:24px;font-weight:600;display:flex;justify-content:space-between;gap:12px}
+.mbox p{margin:0 0 12px;color:var(--ink)}
+.link{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border:1px solid var(--border2);border-radius:var(--r);background:var(--head);margin-bottom:12px}
+.link code{flex:1;font:13px/20px Inter,sans-serif;color:#1677ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mf{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.bd3{z-index:75}
+.toasts{position:fixed;left:24px;bottom:24px;display:flex;flex-direction:column;gap:8px;z-index:90}
+.toast{display:flex;gap:12px;width:min(384px,calc(100vw - 48px));padding:20px 24px;background:var(--white);border-radius:8px;box-shadow:var(--shadow);animation:tIn .25s ease-out}
+.toast>.ico{width:24px;height:24px;stroke-width:1.8;color:#16ab7d}
+.toast.error>.ico{color:var(--err)}
+.toast .tc{flex:1;display:flex;flex-direction:column}
+.toast .tt{display:flex;align-items:flex-start;gap:8px;padding-bottom:8px}
+.toast b{flex:1;font-size:16px;line-height:24px;font-weight:500;color:var(--ink)}
+.toast .td{font-size:14px;line-height:22px;color:var(--ink2)}
+.toast .tx{flex:none;width:24px;height:24px;border:0;background:none;border-radius:4px;display:grid;place-items:center;color:var(--muted);padding:0}
+.toast .tx:hover{background:var(--layout);color:var(--ink)}
+.toast .tx .ico{width:16px;height:16px}
+.toast.out{animation:tOut .2s ease-in forwards}
+@keyframes tIn{from{opacity:0;transform:translateY(16px)}}
+@keyframes tOut{to{opacity:0;transform:translateY(8px)}}
+.spin{width:14px;height:14px;border:2px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<div class="backdrop bd3" id="bd3"></div>
+<div class="modal" id="mDone" role="dialog" aria-modal="true" aria-labelledby="mdT"><div class="mbox"><h2 id="mdT">Request Link Created <button class="icobtn" type="button" data-close="mDone" aria-label="Close" style="margin:-4px -8px 0 0"><svg class="ico"><use href="#i-x"/></svg></button></h2><p>Copy and save this link now. You won’t be able to retrieve it again. This link expires in 1 month.</p><div class="link"><code id="lnk"></code><button class="btn" type="button" id="copyL" style="padding:4px 10px"><svg class="ico"><use href="#i-copy"/></svg><span>Copy</span></button></div><p id="mailNote"></p><div class="mf"><button class="btn pri" type="button" data-close="mDone">Close</button></div></div></div>
+<div class="modal" id="mDiscard" role="alertdialog" aria-modal="true" aria-labelledby="mxT"><div class="mbox"><h2 id="mxT">Discard this request?</h2><p id="mxP">Your selections and form details will be lost.</p><div class="mf"><button class="btn" type="button" id="keepEd">Keep editing</button><button class="btn pri" type="button" id="discard">Discard</button></div></div></div>
+<style>
+.mfilter{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.grp{display:flex;flex:1;min-width:260px}
+.grp select{appearance:none;border:1px solid var(--border);border-radius:6px 0 0 6px;padding:4px 28px 4px 11px;min-height:32px;width:124px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b0b4bc' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;cursor:pointer}
+.grp input{flex:1;border:1px solid var(--border);border-left:0;padding:4px 11px;min-height:32px;outline:0;font-size:14px}
+.grp input::placeholder{color:var(--ph)}
+.grp select:focus-visible,.grp input:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 2px #3730a31a;position:relative;z-index:1}
+.sbtn{border:0;background:var(--primary);color:#fff;width:32px;border-radius:0 6px 6px 0;display:grid;place-items:center}
+.tl{display:flex;flex-direction:column;margin-top:8px}
+.trow{display:flex;gap:12px;align-items:flex-start;padding:8px;border-radius:var(--r);transition:background .12s}
+.trow:hover{background:var(--head)}
+.tip{position:relative;display:inline-flex;padding-top:3px}
+.tip input{width:16px;height:16px;margin:0;accent-color:var(--primary);cursor:pointer}
+.tip input:disabled{cursor:not-allowed}
+.tip[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:-8px;bottom:calc(100% + 6px);background:var(--ink);color:#fff;font-size:12px;line-height:20px;padding:4px 8px;border-radius:var(--r);white-space:nowrap;z-index:3;pointer-events:none}
+.trow .nm{display:flex;flex-direction:column}
+.lnk{background:none;border:0;padding:0;color:var(--primary);text-align:left}
+.lnk:hover{text-decoration:underline}
+.meta2{font-size:12px;line-height:20px;color:var(--ink2)}
+.pill{font-size:12px;line-height:20px;padding:0 7px;border-radius:4px;background:var(--layout);color:var(--ink2);margin-left:8px;white-space:nowrap}
+.pill.new{background:var(--primary-bg);color:var(--primary)}
+.ss{position:relative}
+.ss-t{width:100%;justify-content:space-between;text-align:left;font-size:14px;line-height:22px}
+.ss-t .v.ph{color:var(--ph)}
+.ss-t .ico{color:var(--ph);transition:transform .15s}
+.ss-t[aria-expanded="true"] .ico{transform:rotate(180deg)}
+.grpss{flex:none}
+.grpss .ss-t{border-radius:6px 0 0 6px;width:124px}
+.grpss .dd{right:auto;min-width:168px}
+.counts{color:var(--muted);font-size:12px;line-height:20px;margin:8px 0 0}
+.modal.top{padding-top:40px}
+.mbox.wide{width:min(600px,100%);max-height:calc(100vh - 80px);overflow-y:auto}
+.mbox .field{margin-bottom:16px}
+.mbox fieldset{border:0;padding:0;margin:0 0 16px}
+.mbox legend{padding:0;margin-bottom:8px}
+.row2{display:flex;gap:16px;flex-wrap:wrap}
+.ck2{display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:32px}
+.ck2 input{width:16px;height:16px;margin:0;accent-color:var(--primary)}
+.ck2.dis{color:var(--ph);cursor:not-allowed}
+.inp select{appearance:none;width:100%;border:1px solid var(--border);border-radius:var(--r);padding:4px 28px 4px 11px;min-height:32px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b0b4bc' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center;font-size:14px;cursor:pointer}
+.inp select:invalid{color:var(--ph)}
+.inp select:hover{border-color:var(--primary)}
+.inp select:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 2px #3730a31a}
+.inp input:disabled{background:var(--layout);color:var(--ink);cursor:not-allowed;border-color:var(--border)}
+.mf.between{justify-content:space-between;align-items:center;flex-wrap:wrap}
+.mf.between>div{display:flex;gap:8px}
+.wt{justify-content:flex-start!important;align-items:center}
+.mbox.review{position:relative;width:min(1024px,100%);height:calc(100vh - 80px);max-height:none;display:flex;flex-direction:column;gap:16px;padding:24px}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px}
+
+.rvh{display:flex;align-items:flex-start;gap:16px}
+.rvh>div{flex:1}
+.rvh .icobtn{margin:-4px -8px 0 0}
+.viewer{flex:1;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;background:#525659;min-height:240px}
+.vbar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#323639;color:#f1f1f1;font-size:14px;flex-wrap:wrap}
+.vbar .fn{flex:1;min-width:120px;margin-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.vbar button{width:32px;height:32px;border:0;border-radius:50%;background:none;color:#f1f1f1;display:grid;place-items:center}
+.vbar button:hover:not(:disabled){background:#ffffff1f}
+.vbar button:disabled{opacity:.35;cursor:default}
+.vbar .ico{width:18px;height:18px}
+.vbar .pg,.vbar .zm{background:#191b1c;border-radius:2px;padding:0 8px;font-size:13px;line-height:24px;font-variant-numeric:tabular-nums}
+.vbar .sep{width:1px;height:20px;background:#ffffff40;margin:0 4px}
+.vbody{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.page{background:#fff;box-shadow:0 2px 8px #0000004d;padding:6% 7%;color:#111;font-size:var(--fs);line-height:1.5;transform-origin:top center;flex:none}
+.page .smp{font-weight:600;font-size:2.4em;color:#f28c18;letter-spacing:-.01em;line-height:1.1}
+.page .auth{float:right;text-align:right;font-weight:600;font-size:.8em;line-height:1.3;max-width:50%}
+.page h4{margin:1.4em 0 .8em;font-size:1.45em;line-height:1.25;display:flex;justify-content:space-between;gap:1em;align-items:baseline}
+.page h4 small{font-size:.6em;font-weight:400;white-space:nowrap}
+.page dl{margin:0;display:grid;grid-template-columns:34% 4% 1fr}
+.page dt,.page dd{margin:0;padding:.55em 0;border-bottom:1px solid #d9d9d9}
+.page dd.c{text-align:center}
+.page p{margin:0 0 .8em}
+.vempty{flex:1;display:grid;place-items:center;text-align:center;color:#e5e7eb;padding:24px}
+.vempty .ico{width:40px;height:40px;margin:0 auto 8px;color:#9ca3af}
+.rvf{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rvf .nav{display:flex;gap:8px}
+.rvf .nav .btn{min-width:100px}
+.rvc{align-self:center;margin-left:8px;color:var(--muted);font-size:12px;line-height:20px}
+.btn.bad{background:#fff2f2;border-color:transparent;color:var(--err)}
+.btn.bad:hover{background:#ffe4e4;color:var(--err)}
+.btn.good{background:#e6fff7;border-color:transparent;color:#0b7a58}
+.btn.good:hover{background:#ccf5e7;color:#0b7a58}
+.rnote{display:flex;gap:8px;padding:8px 12px;border-radius:var(--r);border:1px solid;transition:background-color .3s,border-color .3s}
+#rvNote{align-items:flex-start}
+.rnote.info{background:#e6f4ff;border-color:#91caff}.rnote.info .ico{color:#1677ff}
+.rnote.muted{background:var(--layout);border-color:var(--border2)}.rnote.muted .ico{color:var(--muted)}
+.rnote .ico{transition:color .3s}
+.rnote.rej{background:#fff2f2;border-color:#fecaca}
+.rnote.ok{background:#e6fff7;border-color:#87e8cc}
+.rnote .ico{margin-top:3px;flex:none}
+.rnote.rej .ico{color:var(--err)}.rnote.ok .ico{color:#16ab7d}
+.why{margin:0 0 8px;padding:8px 12px;background:var(--layout);border:1px solid var(--border2);border-radius:var(--r)}
+.whym{margin:0;color:var(--muted);font-size:12px;line-height:20px}
+.inp textarea:disabled{background:var(--layout);color:var(--ink);cursor:not-allowed;border-color:var(--border)}
+.ck2 input:disabled{cursor:not-allowed}
+.ck2:has(input:disabled){color:var(--ph);cursor:not-allowed}
+.sw:has(input:disabled){cursor:not-allowed}
+.sw input:disabled{opacity:.5;cursor:not-allowed}
+.ss-t:disabled{background:var(--layout);cursor:not-allowed;border-color:var(--border)!important;box-shadow:none}
+.wt .ico{color:#faad14;width:20px;height:20px}
+</style>
+<div class="backdrop" id="bdM"></div>
+<aside class="drawer" id="drawerM" role="dialog" aria-modal="true" aria-labelledby="mTitle" aria-hidden="true">
+  <div class="dh"><div class="t"><h2 id="mTitle">Manage Document Types</h2><p>Athr Corporate Services PTE. LTD.</p></div><button class="icobtn" type="button" id="closeM" aria-label="Close"><svg class="ico" style="width:20px;height:20px"><use href="#i-x"/></svg></button></div>
+  <div class="db" id="mBody">
+    <section aria-labelledby="mDT">
+      <div id="mDT" style="margin-bottom:8px">Document Types</div>
+      <div class="mfilter"><div class="grp"><div class="ss grpss" id="mFilter" data-label="Filter document types"></div><label class="sr" for="mQ">Search document</label><input id="mQ" placeholder="Search document" autocomplete="off"><button class="sbtn" type="button" id="mQBtn" aria-label="Search"><svg class="ico"><use href="#i-search"/></svg></button></div><button class="btn soft" type="button" id="mNew"><svg class="ico"><use href="#i-plus"/></svg>Create New</button></div>
+      <p class="counts" id="mCounts"></p>
+      <div class="tl" id="mList"></div>
+    </section>
+  </div>
+  <div class="df"><button class="btn" type="button" id="cancelM">Cancel</button><button class="btn pri" type="button" id="saveM" disabled>Update</button></div>
+</aside>
+<div class="modal top" id="mForm" role="dialog" aria-modal="true" aria-labelledby="fT"><div class="mbox wide">
+  <h2><span id="fT">Create New Document Type</span><button class="icobtn" type="button" id="fX" aria-label="Close" style="margin:-4px -8px 0 0"><svg class="ico"><use href="#i-x"/></svg></button></h2>
+  <p id="fSub" style="margin-bottom:16px">Define the properties for the new document type</p>
+  <div class="field"><label for="tName">Name <span class="req">*</span></label><div class="inp" id="tNameW"><input id="tName" maxlength="80" placeholder="Name your Document Type" autocomplete="off"></div><div class="msg" id="tNameErr" hidden>A document type with this name already exists.</div></div>
+  <div class="field"><label for="tSvc">Service Type <span class="req">*</span></label><div class="inp"><input id="tSvc" value="KYC" disabled></div></div>
+  <div class="field"><span id="tPartyL">Party Type <span class="req">*</span></span><div class="ss" id="tParty" data-label="Party Type"></div></div>
+  <fieldset><legend>Nationality/ Country of Origin <span class="req">*</span></legend><div class="row2"><label class="ck2"><input type="checkbox" id="tSg">🇸🇬 Singapore</label><label class="ck2"><input type="checkbox" id="tOther">Other Countries</label></div></fieldset>
+  <div class="field"><label for="tDesc">Description</label><div class="inp ta"><textarea id="tDesc" maxlength="300" placeholder="Enter description"></textarea><span class="c" id="tDescC">0/300</span></div></div>
+  <div class="field"><span>Acceptable file type</span><label class="ck2 dis"><input type="checkbox" checked disabled>PDF</label></div>
+  <div class="mf between"><label class="sw"><input type="checkbox" id="tActive" checked><span>Set as Active</span></label><div><button class="btn" type="button" id="fCancel">Cancel</button><button class="btn pri" type="button" id="fSubmit" disabled>Create</button></div></div>
+</div></div>
+<div class="modal" id="mWarn" role="alertdialog" aria-modal="true" aria-labelledby="wT"><div class="mbox"><h2 class="wt" id="wT"><svg class="ico"><use href="#i-warn"/></svg>Update Document Type</h2><p style="padding-left:28px">These changes will only apply to new documents. Existing documents will not be affected.</p><div class="mf"><button class="btn" type="button" id="wCancel">Cancel</button><button class="btn pri" type="button" id="wOk">Update</button></div></div></div>
+<div class="modal" id="mWhy" role="dialog" aria-modal="true" aria-labelledby="whyT"><div class="mbox"><h2><span id="whyT">Reason for rejection</span><button class="icobtn" type="button" id="whyX" aria-label="Close" style="margin:-4px -8px 0 0"><svg class="ico"><use href="#i-x"/></svg></button></h2><p class="why" id="whyP"></p><p class="whym" id="whyM"></p><div class="mf"><button class="btn pri" type="button" id="whyOk">Close</button></div></div></div>
+<div class="modal top" id="mReview" role="dialog" aria-modal="true" aria-labelledby="rvT"><div class="mbox review">
+  <div class="rvh"><div><h2 id="rvT" style="margin:0">Review Document</h2><p id="rvSub" style="margin:0;color:var(--ink2)"></p></div><span id="rvTag"></span><button class="icobtn" type="button" id="rvX" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <div class="stage" id="rvStage"><div id="rvNote"></div><div class="viewer" id="rvViewer"></div></div>
+  <div class="rvf"><div class="nav"><button class="btn" type="button" id="rvPrev">Previous</button><button class="btn" type="button" id="rvNext">Next</button><span class="rvc" id="rvCount" aria-live="polite"></span></div><div class="nav" id="rvActs"><button class="btn bad" type="button" id="rvReject"><svg class="ico"><use href="#i-x"/></svg>Reject</button><button class="btn good" type="button" id="rvVerify"><svg class="ico"><use href="#i-check"/></svg>Verify</button></div></div>
+</div></div>
+<div class="backdrop" id="bd4" style="z-index:86"></div>
+<div class="modal" id="mReject" role="dialog" aria-modal="true" aria-labelledby="rjH" style="z-index:88"><div class="mbox">
+  <h2 class="wt" id="rjH"><svg class="ico"><use href="#i-warn"/></svg>Reject Document?</h2>
+  <p style="padding-left:28px;margin-bottom:12px">Please enter a reason for this rejection</p>
+  <div class="field" style="margin:0"><label for="rjT">Reason for rejection <span class="req">*</span></label><div class="inp ta"><textarea id="rjT" maxlength="500" placeholder="e.g., Document is unreadable, expired ID..."></textarea><span class="c" id="rjC">0/500</span></div></div>
+  <div class="mf"><button class="btn" type="button" id="rjCancel">Cancel</button><button class="btn pri" type="button" id="rjOk" disabled>Reject</button></div>
+</div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=n=>`<svg class="ico"><use href="#i-${n}"/></svg>`;
+const today=()=>{const d=new Date();return d};
+const fmt=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+/* one catalog of document types, shared by Request Information and Manage Document Types */
+const mk=(id,name,d,party,c='both',active=true)=>({id,name,d,party,sg:c!=='other',other:c!=='sg',active});
+let CATALOG;
+const CATALOG0=()=>[
+ mk('acra','ACRA Business Profile','Company extract from ACRA, issued in the last 3 months','Corporate','sg'),
+ mk('coi','Certificate of Incorporation','Issued by the registrar of companies','Corporate'),
+ mk('rom','Register of members','Latest version, certified by the company secretary','Corporate'),
+ mk('rod','Register of directors','Latest version, certified by the company secretary','Corporate'),
+ mk('poa','Certified proof of address','Utility bill or bank letter, issued in the last 3 months','Corporate'),
+ mk('bank','Bank statements (last 6 months)','Main operating account','Corporate'),
+ mk('moa','Memorandum & articles of association','Including any amendments','Corporate'),
+ mk('sof','Source of funds confirmation','Evidence for funds used in this relationship','Corporate'),
+ mk('lit','Written explanation – litigation matter','Context on the 2020 commercial dispute','Corporate'),
+ mk('ubo','Ultimate beneficial owner declaration','Signed by a director','Corporate'),
+ mk('pid','Passport or national ID','Clear colour copy of the photo page','Individual'),
+ mk('cv','Director CV','Professional history for the last 10 years','Individual'),
+ mk('ar','Annual return (pre-2018 format)','Replaced by the ACRA Business Profile','Corporate','sg',false),
+ mk('tax','Tax residency self-certification (old form)','Replaced by the 2024 CRS form','Individual','both',false)];
+CATALOG=CATALOG0();
+const typeOf=id=>CATALOG.find(t=>t.id===id);
+const CONTACTS=[
+ {id:'me',name:'Marcus Ellison',d:'Director',e:'marcus.ellison@hiddengem.com'},{id:'ab',name:'Anna Bay',d:'Shareholder',e:'anna.bay@hiddengem.com'},{id:'dk',name:'Daniel Koh',d:'Shareholder',e:'daniel.koh@hiddengem.com'},{id:'pn',name:'Priya Nair',d:'Director',e:'priya.nair@hiddengem.com'},{id:'lt',name:'Leo Tan',d:'Company secretary',e:'leo.tan@hiddengem.com'}];
+const CORPS=[
+ {id:'abcd',name:'ABCD LP',d:'203984391S'},{id:'conroy',name:'Conroy LLC',d:'201912345K'},{id:'gmk',name:'Gorczany, Mertz and Kessler',d:'199804567M'}];
+const CORP_DOCS=[{id:'acra',name:'ACRA Business Profile'},{id:'coi',name:'Certificate of Incorporation'},{id:'rom',name:'Register of members'},{id:'ubo',name:'Ultimate beneficial owner declaration'}];
+const LISTS={docs:{label:'Business Documents',ph:'Select document type',get items(){return CATALOG.filter(t=>t.active&&t.party==='Corporate')},of:false},contacts:{label:'Related Individual Contacts',ph:'Select individual',items:CONTACTS,of:true},corps:{label:'Corporate Shareholders',ph:'Select shareholder',items:CORPS,of:true}};
+/* current requirement per row; v = previous submitted versions, newest first */
+const WHY=['The submitted PDF was rejected because the text and embedded images are blurry, making the document unreadable. Please re-export or re-scan the file at a higher resolution (minimum 300 DPI) and resubmit.',
+ 'The document has expired. Please upload a version issued within the last 3 months.',
+ 'Pages 2 to 4 are missing. Please upload the complete document as a single PDF.',
+ 'The name on the document does not match the registered entity name. Please upload the document issued to Athr Corporate Services PTE. LTD.'];
+const V=(n,by,on,dl,ro,rvo,why=n)=>({n,s:'rej',by,on,dl,ro,rb:'Vicky',rvb:'Vicky',rvo,why:WHY[why%WHY.length]});
+const ROWS0=[
+ {id:'acra',s:'none',by:'-',on:'-',dl:'-',ro:'-',rb:'-',rvb:'-',rvo:'-',v:[]},
+ {id:'coi',s:'pend',by:'-',on:'-',dl:'28/04/2026',ro:'14/04/2026',rb:'Vicky',rvb:'-',rvo:'-',v:[V(2,'Client','11/04/2026','12/04/2026','02/04/2026','13/04/2026'),V(1,'Client','03/04/2026','05/04/2026','28/03/2026','04/04/2026')]},
+ {id:'rom',s:'delay',by:'-',on:'-',dl:'21/04/2026',ro:'07/04/2026',rb:'Vicky',rvb:'-',rvo:'-',v:[V(1,'huy.nguyen@hiddengem.com','02/04/2026','05/04/2026','25/03/2026','06/04/2026')]},
+ {id:'rod',s:'rev',by:'Client',on:'25/04/2026',dl:'28/04/2026',ro:'14/04/2026',rb:'Vicky',rvb:'-',rvo:'-',v:[]},
+ {id:'poa',s:'rev',by:'Client',on:'24/04/2026',dl:'28/04/2026',ro:'14/04/2026',rb:'Vicky',rvb:'-',rvo:'-',v:[V(3,'Client','12/04/2026','14/04/2026','08/04/2026','13/04/2026'),V(2,'user@abc.com','06/04/2026','07/04/2026','01/04/2026','07/04/2026'),V(1,'Client','30/03/2026','31/03/2026','24/03/2026','31/03/2026')]},
+ {id:'bank',s:'rej',by:'huy.nguyen@hiddengem.com',on:'20/04/2026',dl:'28/04/2026',ro:'14/04/2026',rb:'Vicky',rvb:'Vicky',rvo:'21/04/2026',why:WHY[0],v:[V(1,'huy.nguyen@hiddengem.com','09/04/2026','10/04/2026','03/04/2026','10/04/2026')]},
+ {id:'moa',s:'ok',by:'Client',on:'18/04/2026',dl:'28/04/2026',ro:'10/04/2026',rb:'Vicky',rvb:'Vicky',rvo:'19/04/2026',v:[V(1,'Client','08/04/2026','09/04/2026','02/04/2026','09/04/2026')]}];
+const cloneRows=()=>ROWS0.map(r=>({...r,v:r.v.map(x=>({...x}))}));
+const ST={none:'Not Requested',pend:'Submission Pending',delay:'Submission Delayed',rev:'Pending Review',rej:'Rejected',ok:'Verified'};
+
+let S, rows=cloneRows(), fresh=new Set(), expanded=new Set(), picked=new Set();
+const FL={s:new Set(),by:new Set(),rb:new Set()};
+const stName=k=>ST[k];
+const match=r=>(!FL.s.size||FL.s.has(ST[r.s]))&&(!FL.by.size||FL.by.has(r.by))&&(!FL.rb.size||FL.rb.has(r.rb));
+const filtering=()=>FL.s.size+FL.by.size+FL.rb.size>0;
+const init=()=>({sel:{docs:['sof','lit','poa'],contacts:['me','ab','dk','pn'],corps:['abcd','conroy']},corp:{abcd:['acra','coi','rom'],conroy:['acra','coi'],gmk:['acra']},open:null,q:'',act:0,flash:null,dirty:false,tried:false});
+S=init();
+
+/* ---------- table ---------- */
+function renderRows(){
+  const tag=(x,key)=>x.s==='rej'?`<button class="tag t-rej tagbtn" type="button" data-why="${key}" title="View reason for rejection">${ST.rej}</button>`:`<span class="tag t-${x.s}">${ST[x.s]}</span>`;
+  const cells=(x,key)=>`<td>${tag(x,key)}</td><td>${esc(x.by)}</td><td>${x.on}</td><td>${x.dl}</td><td>${x.ro}</td><td>${x.rb}</td><td>${x.rvb||'-'}</td><td>${x.rvo||'-'}</td>`;
+  const vis=rows.filter(match);
+  $('rows').innerHTML=vis.length?vis.map(r=>{
+    const name=typeOf(r.id).name, cur=r.by&&r.by!=='-', n=r.v.length+(cur?1:0), open=n&&expanded.has(r.id);
+    const exp=n?`<button class="xbtn" type="button" data-exp="${r.id}" aria-expanded="${!!open}" aria-label="${open?'Hide':'Show'} ${n} version${n>1?'s':''} of ${esc(name)}"><svg viewBox="0 0 16 16"><rect x=".5" y=".5" width="15" height="15" rx="3.5"/><path d="M4.5 8h7"/>${open?'':'<path d="M8 4.5v7"/>'}</svg></button>`:'';
+    const lock=r.s==='ok', on=picked.has(r.id);
+    const cb=`<input type="checkbox" class="rcb" data-pick="${r.id}" aria-label="Select ${esc(name)}"${on?' checked':''}${lock?' disabled title="Verified documents can’t be selected"':''}>`;
+    const main=`<tr class="${fresh.has(r.id)?'fresh':''}${on?' sel':''}"><td class="c1">${cb}</td><td class="doc c2"><span class="dcell">${cur?`<button class="lnk" type="button" data-review="${r.id}">${esc(name)}</button>`:`<span class="dname">${esc(name)}</span>`}${exp}</span></td>${cells(r,r.id)}</tr>`;
+    /* every submitted document is a version stored under its document type, newest first */
+    const latest=cur?`<tr class="ver"><td class="c1"></td><td class="doc c2"><button class="lnk" type="button" data-review="${r.id}">Version ${r.v.length+1}</button><span class="vlatest">Latest</span></td>${cells(r,r.id)}</tr>`:'';
+    return main+(open?latest+r.v.map((x,i)=>`<tr class="ver"><td class="c1"></td><td class="doc c2"><button class="lnk" type="button" data-review="${r.id}:${i}">Version ${x.n}</button>${!cur&&i===0?'<span class="vlatest">Latest</span>':''}</td>${cells(x,r.id+':'+i)}</tr>`).join(''):'');
+  }).join(''):`<tr><td colspan="10" class="none">No documents match these filters. <button class="clr" type="button" data-clear>Clear filters</button></td></tr>`;
+  $('docCount').textContent=filtering()?`${vis.length} of ${rows.length}`:rows.length;
+  $('clearF').hidden=!filtering();
+  syncPicked();
+}
+function syncPicked(){
+  for(const id of [...picked]) if(!rows.some(r=>r.id===id&&r.s!=='ok')) picked.delete(id);
+  const ableIds=rows.filter(r=>r.s!=='ok'&&match(r)).map(r=>r.id), n=picked.size, all=$('pickAll'), vn=ableIds.filter(id=>picked.has(id)).length;
+  all.checked=vn>0&&vn===ableIds.length; all.indeterminate=vn>0&&vn<ableIds.length; all.disabled=!ableIds.length;
+  $('pickedN').innerHTML=n?`<b>${n}</b> selected`:''; $('pickedN').hidden=!n;
+}
+
+/* ---------- pickers ---------- */
+const item=(k,id)=>k==='docs'?typeOf(id):LISTS[k].items.find(x=>x.id===id);
+function tagText(k){const n=S.sel[k].length;return LISTS[k].of?`${n}/${LISTS[k].items.length} selected`:`${n} selected`;}
+function rowHTML(k,id){
+  const it=item(k,id), cls=S.flash===k+':'+id?' enter':'';
+  const rm=`<button class="rm" type="button" data-rm="${k}:${id}" aria-label="Remove ${esc(it.name)}">${ic('x')}</button>`;
+  if(k==='docs') return `<div class="it${cls}" data-row="${k}:${id}">${rm}<div class="nm"><button class="lnk" type="button" data-view="${id}">${esc(it.name)}</button><span class="ds">${esc(it.d)}</span></div></div>`;
+  if(k==='contacts') return `<div class="it${cls}" data-row="${k}:${id}">${rm}<div class="nm"><span>${esc(it.name)}<span class="role">${esc(it.d)}</span></span></div></div>`;
+  const n=(S.corp[id]||[]).length;
+  return `<div class="it${cls}" data-row="${k}:${id}">${rm}<svg class="ico bi"><use href="#i-building"/></svg><div class="nm"><a href="#" onclick="return false">${esc(it.name)}</a><span class="uen"><b>UEN:</b> ${esc(it.d)}</span></div><span class="ftag">${n} selected</span><button class="go" type="button" data-corp="${id}" aria-label="Choose documents for ${esc(it.name)}">${ic('right')}</button></div>`;
+}
+function optsHTML(k){
+  const q=S.q.trim().toLowerCase();
+  const list=LISTS[k].items.filter(x=>!q||x.name.toLowerCase().includes(q)||x.d.toLowerCase().includes(q));
+  if(!list.length) return `<div class="empty">No matches for “${esc(S.q)}”</div>`;
+  if(S.act>=list.length) S.act=list.length-1;
+  return list.map((x,i)=>{const on=S.sel[k].includes(x.id);return `<div class="opt${on?' on':''}${i===S.act?' act':''}" role="option" aria-selected="${on}" id="o-${k}-${x.id}" data-opt="${k}:${x.id}"><span class="l">${esc(x.name)}${k==='docs'?'':` <small>${esc(x.d)}</small>`}</span>${ic('check')}</div>`}).join('');
+}
+function pickerHTML(k){
+  const L=LISTS[k], open=S.open===k;
+  return `<div class="field" id="f-${k}">
+   <div class="frow"><div class="flabel">${L.label} <span class="ftag" id="tag-${k}">${tagText(k)}</span></div>
+   <div class="sel"><div class="trig${open?' open':''}" data-trig="${k}"><input id="q-${k}" role="combobox" aria-expanded="${open}" aria-controls="dd-${k}" aria-label="${L.ph}" placeholder="${L.ph}" value="${open?esc(S.q):''}" autocomplete="off">${ic(open?'search':'down')}</div>
+   ${open?`<div class="dd" id="dd-${k}" role="listbox" aria-multiselectable="true">${optsHTML(k)}</div>`:''}</div></div>
+   <div class="list" id="l-${k}">${S.sel[k].length?S.sel[k].map(id=>rowHTML(k,id)).join(''):`<div class="emptyl">Nothing selected yet.</div>`}</div></div>`;
+}
+function renderPickers(focusK){
+  $('pickers').innerHTML=Object.keys(LISTS).map(pickerHTML).join('');
+  if(focusK){const i=$('q-'+focusK); if(i){i.focus(); const v=i.value; i.setSelectionRange(v.length,v.length);}}
+  if(S.flash){const el=document.querySelector(`[data-row="${S.flash}"]`); if(el) el.scrollIntoView({block:'nearest'}); S.flash=null;}
+  renderReqErr();
+}
+function total(){return S.sel.docs.length+S.sel.contacts.length+S.sel.corps.length}
+function renderReqErr(){ $('reqErr').innerHTML = S.tried && !S.sel.docs.length && !S.sel.corps.length ? `<div class="alert err" style="margin-bottom:16px">${ic('info')}<div>Select at least one business document or corporate shareholder to request.</div></div>`:''; }
+
+/* update only the list, tag and option states; the open dropdown is never rebuilt */
+function renderList(k){
+  $('l-'+k).innerHTML=S.sel[k].length?S.sel[k].map(id=>rowHTML(k,id)).join(''):`<div class="emptyl">Nothing selected yet.</div>`;
+  if(S.flash){const el=document.querySelector(`[data-row="${S.flash}"]`); if(el) el.scrollIntoView({block:'nearest'}); S.flash=null;}
+  renderReqErr();
+}
+function syncState(k){
+  $('tag-'+k).textContent=tagText(k);
+  document.querySelectorAll(`#dd-${k} [data-opt]`).forEach(o=>{const on=S.sel[k].includes(o.dataset.opt.split(':')[1]); o.classList.toggle('on',on); o.setAttribute('aria-selected',String(on));});
+}
+let leaveT={};
+function toggle(k,id){
+  if(S.sel[k].includes(id)){ removeRow(k,id); return; }
+  S.dirty=true; S.sel[k].push(id); S.flash=k+':'+id; clearTimeout(leaveT[k]); syncState(k); renderList(k);
+}
+function removeRow(k,id){
+  S.dirty=true; S.sel[k]=S.sel[k].filter(x=>x!==id); syncState(k);
+  const el=document.querySelector(`[data-row="${k}:${id}"]`);
+  if(el && !matchMedia('(prefers-reduced-motion:reduce)').matches){
+    el.style.maxHeight=el.offsetHeight+'px'; requestAnimationFrame(()=>el.classList.add('leave'));
+    clearTimeout(leaveT[k]); leaveT[k]=setTimeout(()=>renderList(k),170);
+  } else renderList(k);
+}
+function openDD(k){ if(S.open===k) return; clearTimeout(hoverT); armed=false; S.open=k; S.q=''; S.act=0; renderPickers(k); }
+function closeDD(){ clearTimeout(hoverT); armed=false; if(!S.open) return; S.open=null; S.q=''; renderPickers(); }
+
+$('pickers').addEventListener('mousedown',e=>{
+  const o=e.target.closest('[data-opt]'); if(o){ e.preventDefault(); const [k,id]=o.dataset.opt.split(':'); toggle(k,id); return; }
+  const t=e.target.closest('[data-trig]'); if(t){ const k=t.dataset.trig; if(S.open===k){ if(e.target.tagName!=='INPUT'){e.preventDefault();closeDD();} } else { e.preventDefault(); openDD(k);} }
+});
+$('pickers').addEventListener('click',e=>{
+  const vw=e.target.closest('[data-view]'); if(vw){ openForm(vw.dataset.view,true); return; }
+  const r=e.target.closest('[data-rm]'); if(r){ const [k,id]=r.dataset.rm.split(':'); removeRow(k,id,false); return; }
+  const c=e.target.closest('[data-corp]'); if(c) openCorp(c.dataset.corp);
+});
+$('pickers').addEventListener('mousemove',e=>{
+  const o=e.target.closest('[data-opt]'); if(!o) return;
+  const opts=[...o.parentNode.querySelectorAll('[data-opt]')], i=opts.indexOf(o);
+  if(i===S.act && o.classList.contains('act')) return;
+  S.act=i; opts.forEach((x,j)=>x.classList.toggle('act',j===i));
+});
+/* close an open dropdown ~300ms after the pointer leaves it (only once the pointer has been inside) */
+let hoverT=null, armed=false;
+$('pickers').addEventListener('pointerover',e=>{
+  if(e.pointerType!=='mouse'||!S.open) return;
+  const s=e.target.closest('.sel');
+  if(s && s.contains($('dd-'+S.open))){ clearTimeout(hoverT); $('dd-'+S.open).classList.remove('fading'); if(e.target.closest('.dd')) armed=true; }
+});
+$('pickers').addEventListener('pointerout',e=>{
+  if(e.pointerType!=='mouse'||!S.open||!armed) return;
+  const s=$('dd-'+S.open)?.closest('.sel'); if(!s) return;
+  if(e.relatedTarget && s.contains(e.relatedTarget)) return;
+  clearTimeout(hoverT); $('dd-'+S.open).classList.add('fading'); hoverT=setTimeout(()=>{ armed=false; closeDD(); },300);
+});
+let noOpen=false;
+$('pickers').addEventListener('focusin',e=>{ if(noOpen) return; const t=e.target.closest('[data-trig]'); if(t && S.open!==t.dataset.trig) openDD(t.dataset.trig); });
+$('pickers').addEventListener('input',e=>{ if(!e.target.id.startsWith('q-')) return; S.q=e.target.value; S.act=0; const dd=$('dd-'+S.open); if(dd) dd.innerHTML=optsHTML(S.open); });
+$('pickers').addEventListener('keydown',e=>{
+  if(!e.target.id||!e.target.id.startsWith('q-')) return;
+  const k=e.target.id.slice(2);
+  if(S.open!==k && (e.key==='ArrowDown'||e.key==='Enter')){ e.preventDefault(); openDD(k); return; }
+  const opts=[...document.querySelectorAll(`#dd-${k} [data-opt]`)];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(!opts.length) return; S.act=(S.act+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length; opts.forEach((o,i)=>o.classList.toggle('act',i===S.act)); opts[S.act].scrollIntoView({block:'nearest'}); e.target.setAttribute('aria-activedescendant',opts[S.act].id); }
+  else if(e.key==='Enter'){ e.preventDefault(); const o=opts[S.act]; if(o){ const id=o.dataset.opt.split(':')[1]; toggle(k,id);} }
+  else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); closeDD(); noOpen=true; $('q-'+k)?.focus(); noOpen=false; }
+});
+$('pickers').addEventListener('focusout',()=>{ setTimeout(()=>{ if(S.open && !$('pickers').contains(document.activeElement)) closeDD(); },0); });
+document.addEventListener('mousedown',e=>{ if(S.open && !e.target.closest('.sel')) closeDD(); });
+
+/* ---------- drawer ---------- */
+let lastFocus=null;
+function show(id,on){ $(id).classList.toggle('on',on); $(id).setAttribute('aria-hidden',String(!on)); }
+function openReq(){
+  lastFocus=document.activeElement; S=init();
+  const pre=[...picked].filter(id=>LISTS.docs.items.some(t=>t.id===id)); if(pre.length) S.sel.docs=pre;
+  $('fName').value=''; $('fDesc').value=''; $('nameC').textContent='0/50'; $('descC').textContent='0/200'; $('nameWrap').classList.remove('bad'); $('nameErr').hidden=true; $('fMail').checked=true; $('deliv').hidden=false; $('dateWrap').classList.remove('bad'); $('dateErr').hidden=true; $('rcpErr').hidden=true; SSR.set(item('contacts',S.sel.contacts[0])?.e||'');
+  const d=today(); d.setDate(d.getDate()+14); $('fDate').value=iso(d); $('fDate').min=iso(today());
+  renderPickers(); $('dBody').scrollTop=0;
+  show('drawer',true); $('bd1').classList.add('on'); document.body.style.overflow='hidden';
+  setTimeout(()=>$('closeReq').focus(),280);
+}
+function closeReq(force){
+  if(!force && S.dirty){ askDiscard('Discard this request?','Your selections and form details will be lost.',()=>closeReq(true)); return; }
+  S.open=null; show('drawer',false); $('bd1').classList.remove('on'); document.body.style.overflow=''; lastFocus?.focus?.();
+}
+$('openReq').onclick=openReq;
+$('closeReq').onclick=()=>closeReq();
+$('cancelReq').onclick=()=>closeReq();
+$('bd1').onclick=()=>closeReq();
+$('fName').addEventListener('input',e=>{ S.dirty=true; $('nameC').textContent=`${e.target.value.length}/50`; if(e.target.value.trim()){ $('nameWrap').classList.remove('bad'); $('nameErr').hidden=true; } });
+$('fDesc').addEventListener('input',e=>{ S.dirty=true; $('descC').textContent=`${e.target.value.length}/200`; });
+$('fDate').addEventListener('input',e=>{ S.dirty=true; if(e.target.value){ $('dateWrap').classList.remove('bad'); $('dateErr').hidden=true; } });
+$('fMail').addEventListener('change',e=>{ S.dirty=true; $('deliv').hidden=!e.target.checked; });
+
+/* ---------- corporate shareholder level 2 ---------- */
+let corpId=null, corpDraft=[];
+function openCorp(id){
+  corpId=id; corpDraft=[...(S.corp[id]||[])]; const c=item('corps',id);
+  $('d2Title').textContent=c.name; $('d2Sub').textContent='UEN: '+c.d;
+  $('d2List').innerHTML=`<div class="sec"><h3 style="margin:0 0 8px">Documents to request</h3>${CORP_DOCS.map(d=>`<label class="ck"><input type="checkbox" value="${d.id}" ${corpDraft.includes(d.id)?'checked':''}>${esc(d.name)}</label>`).join('')}</div>`;
+  show('drawer2',true); $('bd2').classList.add('on'); setTimeout(()=>$('back2').focus(),280);
+}
+function closeCorp(save){
+  if(save){ S.corp[corpId]=[...$('d2List').querySelectorAll('input:checked')].map(i=>i.value); S.dirty=true; renderPickers(); }
+  show('drawer2',false); $('bd2').classList.remove('on'); corpId=null;
+}
+$('back2').onclick=()=>closeCorp(false); $('close2').onclick=()=>closeCorp(false); $('cancel2').onclick=()=>closeCorp(false); $('bd2').onclick=()=>closeCorp(false); $('save2').onclick=()=>closeCorp(true);
+
+/* ---------- modals & toasts ---------- */
+function openModal(id){ $(id).classList.add('on'); $('bd3').classList.add('on'); setTimeout(()=>$(id).querySelector('.btn.pri,.btn')?.focus(),50); }
+function closeModal(id){ $(id).classList.remove('on'); if(!document.querySelector('.modal.on')) $('bd3').classList.remove('on'); }
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{ closeModal(b.dataset.close); if(b.dataset.close==='mDone') toast('Request sent',$('fMail').checked?`The request link was emailed to ${SSR.value}.`:'Share the request link with the client.'); });
+$('keepEd').onclick=()=>closeModal('mDiscard');
+let onDiscard=null;
+function askDiscard(t,p,fn){ $('mxT').textContent=t; $('mxP').textContent=p; onDiscard=fn; openModal('mDiscard'); }
+$('discard').onclick=()=>{ closeModal('mDiscard'); onDiscard?.(); };
+$('bd3').onclick=()=>{ if($('mDiscard').classList.contains('on')) closeModal('mDiscard'); };
+/* Notification, as in the design system: 24px status icon, 16px title with close, 14px description */
+function toast(t,m,type='success'){
+  const el=document.createElement('div'); el.className='toast '+type; el.setAttribute('role','status');
+  el.innerHTML=`<svg class="ico"><use href="#i-${type==='error'?'circle-x':'circle-check'}"/></svg><div class="tc"><div class="tt"><b>${esc(t)}</b><button class="tx" type="button" aria-label="Dismiss">${ic('x')}</button></div><span class="td">${esc(m)}</span></div>`;
+  const bye=()=>{ if(el.classList.contains('out')) return; el.classList.add('out'); setTimeout(()=>el.remove(),220); };
+  el.querySelector('.tx').onclick=bye;
+  let timer=setTimeout(bye,4500);
+  el.addEventListener('mouseenter',()=>clearTimeout(timer)); el.addEventListener('mouseleave',()=>{ timer=setTimeout(bye,2000); });
+  $('toasts').appendChild(el);
+}
+$('copyL').onclick=async()=>{ const s=$('copyL').querySelector('span'); try{ await navigator.clipboard.writeText($('lnk').textContent); s.textContent='Copied'; }catch(e){ const r=document.createRange(); r.selectNodeContents($('lnk')); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); s.textContent='Selected'; } setTimeout(()=>s.textContent='Copy',1600); };
+
+/* ---------- create ---------- */
+$('createReq').onclick=()=>{
+  S.tried=true; let bad=false;
+  let first=null;
+  if(!$('fName').value.trim()){ $('nameWrap').classList.add('bad'); $('nameErr').hidden=false; first=first||$('fName'); }
+  if(!$('fDate').value){ $('dateWrap').classList.add('bad'); $('dateErr').hidden=false; first=first||$('fDate'); }
+  if($('fMail').checked&&!SSR.value){ $('rcpErr').hidden=false; first=first||SSR.root.querySelector('.trig'); }
+  renderReqErr();
+  if(!S.sel.docs.length && !S.sel.corps.length){ $('dBody').scrollTo({top:0,behavior:'smooth'}); return; }
+  if(first){ first.focus(); first.scrollIntoView({block:'center',behavior:'smooth'}); return; }
+  const b=$('createReq'); b.disabled=true; b.innerHTML='<span class="spin"></span>Creating…';
+  setTimeout(()=>{
+    b.disabled=false; b.textContent='Create Request';
+    const dl=$('fDate').value?fmt(new Date($('fDate').value+'T00:00')):'-', now=fmt(today());
+    fresh=new Set();
+    S.sel.docs.forEach(id=>{ let r=rows.find(x=>x.id===id); if(!r){ r={id,v:[],rvb:'-',rvo:'-'}; rows.push(r);} if(r.by&&r.by!=='-'){ r.v.unshift({n:r.v.length+1,s:r.s==='ok'?'ok':'rej',by:r.by,on:r.on,dl:r.dl,ro:r.ro,rb:r.rb,rvb:r.rvb==='-'?'Vicky':r.rvb,rvo:r.rvo==='-'?now:r.rvo,why:r.why||WHY[1]}); } Object.assign(r,{s:'pend',dl,ro:now,rb:'You',by:'-',on:'-',rvb:'-',rvo:'-'}); fresh.add(id); });
+    picked=new Set(); renderRows();
+    if(S.sel.corps.length) $('screenNote').textContent=`AML screening started for this entity and ${S.sel.corps.length} corporate shareholder${S.sel.corps.length>1?'s':''}`;
+    else $('screenNote').textContent='AML screening started for this entity';
+    const slug=$('fName').value.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'request';
+    $('lnk').textContent=`https://portal.aptvise.example/r/${slug}-${Math.random().toString(36).slice(2,8)}`;
+    const n=S.sel.contacts.length;
+    $('mailNote').innerHTML=$('fMail').checked?`A request email has also been sent to <b>${esc(SSR.value)}</b>.`:'No email was sent. Share the link with the client yourself.';
+    closeReq(true);
+    setTimeout(()=>openModal('mDone'),260);
+  },900);
+};
+
+/* open a dropdown upwards when there is not enough room below it inside its scroll area */
+function flipUp(root){
+  const dd=root.querySelector('.dd'); if(!dd) return;
+  const box=(root.closest('.db,.mbox')||document.documentElement).getBoundingClientRect(), r=dd.getBoundingClientRect(), t=root.getBoundingClientRect();
+  const bottom=Math.min(box.bottom,innerHeight);
+  if(r.bottom>bottom-8 && t.top-box.top>r.height+8) dd.classList.add('up');
+}
+/* ---------- single-select dropdown (same look and behaviour as the design system Select) ---------- */
+let openSS=null;
+function makeSS(id,{options,value='',placeholder='',onChange}){
+  const root=$(id), o={value,open:false,act:0,timer:null,armed:false};
+  const label=v=>v||placeholder;
+  function render(){
+    const i=Math.max(0,options.indexOf(o.value));
+    root.innerHTML=`<button class="trig ss-t${o.open?' open':''}" type="button"${o.dis?' disabled':''} aria-haspopup="listbox" aria-expanded="${o.open}" aria-label="${esc(root.dataset.label)}: ${esc(label(o.value))}"><span class="v${o.value?'':' ph'}">${esc(label(o.value))}</span>${ic('down')}</button>`+
+      (o.open?`<div class="dd" role="listbox">${options.map((x,j)=>`<div class="opt${x===o.value?' on':''}${j===o.act?' act':''}" role="option" aria-selected="${x===o.value}" data-v="${esc(x)}" id="${id}-o${j}"><span class="l">${esc(x)}</span>${ic('check')}</div>`).join('')}</div>`:'');
+    if(o.open) root.querySelector('.trig').setAttribute('aria-activedescendant',`${id}-o${o.act}`);
+  }
+  function setAct(j){ o.act=j; root.querySelectorAll('.opt').forEach((x,k)=>x.classList.toggle('act',k===j)); root.querySelector('.trig')?.setAttribute('aria-activedescendant',`${id}-o${j}`); }
+  function show(){ if(openSS&&openSS!==api) openSS.close(); o.open=true; o.armed=false; o.act=Math.max(0,options.indexOf(o.value)); openSS=api; render(); root.querySelector('.trig').focus(); flipUp(root); }
+  function close(){ clearTimeout(o.timer); if(!o.open) return; o.open=false; if(openSS===api) openSS=null; render(); }
+  function pick(v){ const ch=v!==o.value; o.value=v; close(); root.querySelector('.trig').focus(); if(ch) onChange?.(v); }
+  root.addEventListener('mousedown',e=>{
+    e.ssHandled=true;
+    const op=e.target.closest('.opt'); if(op){ e.preventDefault(); pick(op.dataset.v); return; }
+    if(e.target.closest('.trig')){ e.preventDefault(); o.open?close():show(); }
+  });
+  root.addEventListener('keydown',e=>{
+    if(!o.open){ if(['ArrowDown','ArrowUp','Enter',' '].includes(e.key)){ e.preventDefault(); show(); } return; }
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); setAct((o.act+(e.key==='ArrowDown'?1:-1)+options.length)%options.length); }
+    else if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(options[o.act]); }
+    else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); root.querySelector('.trig').focus(); }
+    else if(e.key==='Tab') close();
+  });
+  root.addEventListener('mousemove',e=>{ const op=e.target.closest('.opt'); if(op) setAct([...root.querySelectorAll('.opt')].indexOf(op)); });
+  root.addEventListener('pointerover',e=>{ if(e.pointerType!=='mouse'||!o.open) return; clearTimeout(o.timer); root.querySelector('.dd')?.classList.remove('fading'); if(e.target.closest('.dd')) o.armed=true; });
+  root.addEventListener('pointerout',e=>{ if(e.pointerType!=='mouse'||!o.open||!o.armed) return; if(e.relatedTarget&&root.contains(e.relatedTarget)) return; clearTimeout(o.timer); root.querySelector('.dd')?.classList.add('fading'); o.timer=setTimeout(close,300); });
+  const api={get value(){return o.value},set(v){o.value=v; close(); render();},disable(d){o.dis=d; close(); render();},close,root};
+  render(); return api;
+}
+document.addEventListener('mousedown',e=>{ if(openSS && !e.ssHandled && !openSS.root.contains(e.target)) openSS.close(); });
+const SSS=makeSS('fSender',{options:['kycapp@athr.com'],value:'kycapp@athr.com'}); SSS.disable(true);
+const RCP=CONTACTS.map(c=>c.e);
+const SSR=makeSS('fRcp',{options:RCP,placeholder:'Select recipient',onChange:()=>{ S.dirty=true; $('rcpErr').hidden=true; }});
+
+/* ---------- multi-select filter (chips in the field, same dropdown as the design system) ---------- */
+function makeMS(id,{options,set,placeholder='Please Select',onChange}){
+  const root=$(id), o={open:false,act:0,timer:null,armed:false};
+  const opts=()=>options();
+  function chips(){
+    const v=[...set]; if(!v.length) return `<span class="ph">${placeholder}</span>`;
+    const show=v.slice(0,v.length>2?1:2), rest=v.length-show.length;
+    return show.map(x=>`<span class="chip"><span>${esc(x)}</span><button type="button" data-rmv="${esc(x)}" aria-label="Remove ${esc(x)}" tabindex="-1">${ic('x')}</button></span>`).join('')+(rest?`<span class="more">+${rest}</span>`:'');
+  }
+  function render(){
+    const list=opts();
+    root.innerHTML=`<div class="trig${o.open?' open':''}" role="combobox" tabindex="0" aria-haspopup="listbox" aria-expanded="${o.open}" aria-labelledby="${root.previousElementSibling.id}" aria-description="${set.size?[...set].join(', '):'No filter'}">${chips()}${ic('down')}</div>`+
+      (o.open?`<div class="dd" role="listbox" aria-multiselectable="true">${list.length?list.map((x,j)=>`<div class="opt${set.has(x)?' on':''}${j===o.act?' act':''}" role="option" aria-selected="${set.has(x)}" id="${id}-o${j}" data-v="${esc(x)}"><span class="l">${esc(x)}</span>${ic('check')}</div>`).join(''):'<div class="empty">No options</div>'}</div>`:'');
+    if(o.open) root.querySelector('.trig').setAttribute('aria-activedescendant',`${id}-o${o.act}`);
+  }
+  const trig=()=>root.querySelector('.trig');
+  function refreshChips(){ const t=trig(); const ico=t.querySelector(':scope>.ico'); t.innerHTML=chips(); t.appendChild(ico); t.setAttribute('aria-description',set.size?[...set].join(', '):'No filter'); }
+  function syncOpts(){ root.querySelectorAll('.opt').forEach(x=>{const on=set.has(x.dataset.v); x.classList.toggle('on',on); x.setAttribute('aria-selected',String(on));}); }
+  function toggle(v){ set.has(v)?set.delete(v):set.add(v); refreshChips(); syncOpts(); onChange(); }
+  function show(){ if(openSS&&openSS!==api) openSS.close(); o.open=true; o.armed=false; o.act=0; openSS=api; render(); trig().focus(); }
+  function close(){ clearTimeout(o.timer); if(!o.open) return; o.open=false; if(openSS===api) openSS=null; render(); }
+  function setAct(j){ o.act=j; root.querySelectorAll('.opt').forEach((x,k)=>x.classList.toggle('act',k===j)); trig()?.setAttribute('aria-activedescendant',`${id}-o${j}`); }
+  root.addEventListener('mousedown',e=>{
+    e.ssHandled=true;
+    const rm=e.target.closest('[data-rmv]'); if(rm){ e.preventDefault(); toggle(rm.dataset.rmv); return; }
+    const op=e.target.closest('.opt'); if(op){ e.preventDefault(); toggle(op.dataset.v); return; }
+    if(e.target.closest('.trig')){ e.preventDefault(); o.open?close():show(); }
+  });
+  root.addEventListener('keydown',e=>{
+    const n=root.querySelectorAll('.opt').length;
+    if(!o.open){ if(['ArrowDown','Enter',' '].includes(e.key)){ e.preventDefault(); show(); } else if(e.key==='Backspace'&&set.size){ toggle([...set].pop()); } return; }
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(n) setAct((o.act+(e.key==='ArrowDown'?1:-1)+n)%n); }
+    else if(e.key==='Enter'||e.key===' '){ e.preventDefault(); const op=root.querySelectorAll('.opt')[o.act]; if(op) toggle(op.dataset.v); }
+    else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); trig().focus(); }
+    else if(e.key==='Tab') close();
+  });
+  root.addEventListener('mousemove',e=>{ const op=e.target.closest('.opt'); if(op) setAct([...root.querySelectorAll('.opt')].indexOf(op)); });
+  root.addEventListener('pointerover',e=>{ if(e.pointerType!=='mouse'||!o.open) return; clearTimeout(o.timer); root.querySelector('.dd')?.classList.remove('fading'); if(e.target.closest('.dd')) o.armed=true; });
+  root.addEventListener('pointerout',e=>{ if(e.pointerType!=='mouse'||!o.open||!o.armed) return; if(e.relatedTarget&&root.contains(e.relatedTarget)) return; clearTimeout(o.timer); root.querySelector('.dd')?.classList.add('fading'); o.timer=setTimeout(close,300); });
+  const api={close,root,refresh(){ close(); render(); }};
+  render(); return api;
+}
+const uniq=k=>[...new Set(rows.map(r=>r[k]).filter(v=>v&&v!=='-'))].sort((a,b)=>a.localeCompare(b));
+const onFilter=()=>{ fresh=new Set(); renderRows(); };
+const FMS=[
+  makeMS('fStatus',{options:()=>Object.values(ST),set:FL.s,onChange:onFilter}),
+  makeMS('fBy',{options:()=>uniq('by'),set:FL.by,onChange:onFilter}),
+  makeMS('fRb',{options:()=>uniq('rb'),set:FL.rb,onChange:onFilter})];
+function clearFilters(){ FL.s.clear(); FL.by.clear(); FL.rb.clear(); FMS.forEach(m=>m.refresh()); onFilter(); }
+$('clearF').onclick=clearFilters;
+
+/* ---------- manage document types ---------- */
+let M=null, F=null;
+const inUse=id=>{const r=rows.find(x=>x.id===id); return !!r && r.s!=='none';};
+const curIds=()=>new Set(rows.map(r=>r.id));
+function mDirty(){ const c=curIds(); if(c.size!==M.draft.size) return true; for(const id of M.draft) if(!c.has(id)) return true; return false; }
+function openManage(){
+  lastFocus=document.activeElement;
+  M={draft:curIds(),filter:'All',q:'',newIds:new Set()};
+  SSF.set('All'); $('mQ').value=''; renderManage(); $('mBody').scrollTop=0;
+  show('drawerM',true); $('bdM').classList.add('on'); document.body.style.overflow='hidden';
+  setTimeout(()=>$('closeM').focus(),280);
+}
+function closeManage(force){
+  if(!force && mDirty()){ askDiscard('Discard your changes?','The document types you selected for this entity won’t be saved.',()=>closeManage(true)); return; }
+  show('drawerM',false); $('bdM').classList.remove('on'); document.body.style.overflow=''; M=null; lastFocus?.focus?.();
+}
+function renderManage(){
+  const q=M.q.trim().toLowerCase();
+  const list=CATALOG.filter(t=>M.filter==='Inactive'?!t.active:t.active&&(M.filter==='All'||t.party===M.filter)).filter(t=>!q||t.name.toLowerCase().includes(q)||t.d.toLowerCase().includes(q));
+  $('mList').innerHTML=list.length?list.map(t=>{
+    const use=inUse(t.id), on=M.draft.has(t.id), dis=use||!t.active;
+    const tip=!t.active?'Document type is inactive':use?'Document type is already in use':'';
+    return `<div class="trow"><span class="tip"${tip?` data-tip="${tip}"`:''}><input type="checkbox" data-t="${t.id}" aria-label="Require ${esc(t.name)}"${on?' checked':''}${dis?' disabled':''}${tip?` title="${tip}"`:''}></span><div class="nm"><span><button class="lnk" type="button" data-edit="${t.id}">${esc(t.name)}</button>${M.newIds.has(t.id)?'<span class="pill new">New</span>':''}<span class="pill">${t.party}</span></span><span class="meta2">${esc(t.d||'No description')}</span></div></div>`;
+  }).join(''):`<div class="empty">${q?`No document types match “${esc(M.q)}”`:'No document types here yet.'}</div>`;
+  $('mCounts').textContent=`${M.draft.size} document type${M.draft.size===1?'':'s'} required for this entity`;
+  $('saveM').disabled=!mDirty();
+}
+$('openManage').onclick=openManage;
+$('closeM').onclick=()=>closeManage(); $('cancelM').onclick=()=>closeManage(); $('bdM').onclick=()=>closeManage();
+const SSF=makeSS('mFilter',{options:['All','Corporate','Individual','Inactive'],value:'All',onChange:v=>{ M.filter=v; renderManage(); }});
+$('mQ').addEventListener('input',e=>{ M.q=e.target.value; renderManage(); });
+$('mQBtn').onclick=()=>$('mQ').focus();
+$('mList').addEventListener('change',e=>{ const id=e.target.dataset.t; if(!id) return; e.target.checked?M.draft.add(id):M.draft.delete(id); $('mCounts').textContent=`${M.draft.size} document type${M.draft.size===1?'':'s'} required for this entity`; $('saveM').disabled=!mDirty(); });
+$('mList').addEventListener('click',e=>{ const b=e.target.closest('[data-edit]'); if(b) openForm(b.dataset.edit); });
+$('mNew').onclick=()=>openForm(null);
+$('saveM').onclick=()=>{
+  const c=curIds(), added=[...M.draft].filter(id=>!c.has(id)), removed=[...c].filter(id=>!M.draft.has(id)&&!inUse(id));
+  rows=rows.filter(r=>!removed.includes(r.id));
+  added.forEach(id=>rows.push({id,s:'none',by:'-',on:'-',dl:'-',ro:'-',rb:'-',rvb:'-',rvo:'-',v:[]}));
+  fresh=new Set(added); renderRows(); closeManage(true);
+  toast('Document Requirements Updated','Document Requirements have been successfully updated.');
+};
+
+const snap=()=>JSON.stringify([$('tName').value.trim(),SSP.value,$('tSg').checked,$('tOther').checked,$('tDesc').value.trim(),$('tActive').checked]);
+function openForm(id,view=false){
+  const t=id?typeOf(id):null; F={id,view};
+  $('fT').textContent=view?'View Document Type':t?'Update Document Type':'Create New Document Type';
+  $('fSub').textContent=t?'Below information will be shown to the client when they receive the request document link':'Define the properties for the new document type';
+  $('tName').value=t?.name||''; SSP.set(t?.party||''); $('tSg').checked=!!t?.sg; $('tOther').checked=!!t?.other; $('tDesc').value=t?.d||''; $('tActive').checked=t?t.active:true;
+  ['tName','tSg','tOther','tDesc','tActive'].forEach(i=>$(i).disabled=view); SSP.disable(view);
+  $('fCancel').hidden=view;
+  $('fSubmit').textContent=view?'Close':t?'Update':'Create'; F.orig=snap(); validateForm();
+  openModal('mForm'); setTimeout(()=>(view?$('fSubmit'):$('tName')).focus(),60);
+}
+function validateForm(){
+  if(F?.view){ $('tNameW').classList.remove('bad'); $('tNameErr').hidden=true; $('tDescC').textContent=`${$('tDesc').value.length}/300`; $('fSubmit').disabled=false; return; }
+  const nm=$('tName').value.trim(), dup=!!nm&&CATALOG.some(x=>x.id!==F.id&&x.name.toLowerCase()===nm.toLowerCase());
+  $('tNameW').classList.toggle('bad',dup); $('tNameErr').hidden=!dup;
+  $('tDescC').textContent=`${$('tDesc').value.length}/300`;
+  const ok=nm&&!dup&&SSP.value&&($('tSg').checked||$('tOther').checked);
+  $('fSubmit').disabled=!(ok&&(!F.id||snap()!==F.orig));
+}
+const SSP=makeSS('tParty',{options:['Corporate','Individual'],placeholder:'Select Party Type',onChange:()=>validateForm()});
+['tName','tSg','tOther','tDesc','tActive'].forEach(i=>$(i).addEventListener('input',validateForm));
+['tSg','tOther','tActive'].forEach(i=>$(i).addEventListener('change',validateForm));
+const closeForm=()=>{ closeModal('mForm'); F=null; };
+$('fX').onclick=closeForm; $('fCancel').onclick=closeForm;
+function formValues(){ return {name:$('tName').value.trim(),party:SSP.value,sg:$('tSg').checked,other:$('tOther').checked,d:$('tDesc').value.trim(),active:$('tActive').checked}; }
+$('fSubmit').onclick=()=>{
+  if($('fSubmit').disabled) return;
+  if(F.view){ closeForm(); return; }
+  if(F.id){ closeModal('mForm'); openModal('mWarn'); return; }
+  const v=formValues(), t={id:'t'+Date.now(),...v};
+  CATALOG.unshift(t); M.newIds.add(t.id);
+  if(t.active){ M.draft.add(t.id); if(M.filter!=='All'&&M.filter!==t.party) M.filter='All'; } else M.filter='Inactive';
+  SSF.set(M.filter); M.q=''; $('mQ').value='';
+  closeForm(); renderManage(); $('mBody').scrollTop=0;
+  toast('New Document Type Created',`${t.name} has been successfully created.`);
+};
+$('wCancel').onclick=()=>{ closeModal('mWarn'); openModal('mForm'); };
+$('wOk').onclick=()=>{
+  const t=typeOf(F.id), v=formValues(); Object.assign(t,v);
+  if(!t.active && !inUse(t.id)) M.draft.delete(t.id);
+  closeModal('mWarn'); F=null; renderManage(); renderRows();
+  toast('Document Type Updated',`${t.name} has been successfully updated.`);
+};
+
+/* ---------- review document ---------- */
+let RV=null;
+const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function curDoc(){ const r=rows.find(x=>x.id===RV.id); const latest=RV.vi===undefined; const x=latest?r:r.v[RV.vi]; return {r,x,latest,n:latest?r.v.length+1:x.n,t:typeOf(r.id)}; }
+function pageHTML(d,pg){
+  const W=Math.round(720*RV.zoom/100);
+  const st=`style="width:${W}px;--fs:${(14*RV.zoom/100).toFixed(1)}px;transform:rotate(${RV.rot}deg)${RV.rot%180?` translateY(${(W*0.1).toFixed(0)}px)`:''}"`;
+  if(pg===1) return `<div class="page" ${st}><div class="auth">Company registry extract<br>Issued electronically</div><div class="smp">Sample</div><p style="margin-top:1.2em">Whilst every effort is made to keep this information accurate and up to date, the issuer accepts no liability for loss caused by any error or omission.</p><h4>${esc(d.t.name)}<small>Date: ${d.x.on}</small></h4><dl>${[['Entity name','Athr Corporate Services PTE. LTD.'],['Former name, if any',''],['UEN','123456789F'],['Registration date','09 SEP 2009'],['Document reference',`${slug(d.t.name).slice(0,6).toUpperCase()}-${d.n}-2026`],['Submitted by',d.x.by],['Version',String(d.n)],['Status of entity','LIVE']].map(([k,v])=>`<dt>${k}</dt><dd class="c">:</dd><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
+  return `<div class="page" ${st}><h4 style="margin-top:0">Notes</h4><p>${esc(d.t.d||'')}.</p><p>This sample page stands in for the second page of the submitted PDF. A real review would show the client’s uploaded file here.</p><p style="margin-top:3em">______________________________<br>Authorised signatory</p></div>`;
+}
+function renderViewer(){
+  const d=curDoc(); const has=d.x.by&&d.x.by!=='-';
+  if(!has){ const prev=d.latest&&d.r.v[0]; $('rvViewer').innerHTML=`<div class="vempty"><div>${'<svg class="ico"><use href="#i-file"/></svg>'}<b style="display:block;color:#fff">${prev?'Waiting for a new submission':'No file submitted yet'}</b>${prev?`Version ${prev.n} was ${prev.s==='ok'?'verified':'rejected'}. The client hasn’t uploaded a new version yet.`:'The client hasn’t uploaded this document.'}${prev?`<div style="margin-top:12px"><button class="btn" type="button" data-vw="last">View version ${prev.n}</button></div>`:''}</div></div>`; return; }
+  $('rvViewer').innerHTML=`<div class="vbar"><button type="button" aria-label="Show pages">${ic('menu')}</button><span class="fn">${esc(slug(d.t.name))}_v${d.n}.pdf</span>
+   <span class="pg" aria-live="polite">${RV.page} / 2</span><span class="sep"></span>
+   <button type="button" data-vw="out" aria-label="Zoom out"${RV.zoom<=50?' disabled':''}>${ic('minus')}</button><span class="zm">${RV.zoom}%</span><button type="button" data-vw="in" aria-label="Zoom in"${RV.zoom>=200?' disabled':''}>${ic('plus')}</button>
+   <span class="sep"></span><button type="button" data-vw="fit" aria-label="Fit to width">${ic('fit')}</button><button type="button" data-vw="rot" aria-label="Rotate">${ic('rot')}</button>
+   <span style="flex:1"></span><button type="button" aria-label="Download" title="Download is not available in this prototype">${ic('dl')}</button><button type="button" aria-label="Print" title="Print is not available in this prototype">${ic('print')}</button><button type="button" aria-label="More">${ic('vmore')}</button></div>
+   <div class="vbody" id="vbody">${pageHTML(d,1)}${pageHTML(d,2)}</div>`;
+  const vb=$('vbody'); vb.addEventListener('scroll',()=>{ const p=vb.scrollTop>vb.scrollHeight/2-vb.clientHeight/2?2:1; if(p!==RV.page){ RV.page=p; $('rvViewer').querySelector('.pg').textContent=`${p} / 2`; } },{passive:true});
+}
+/* a document type opens only when its latest document has been submitted (not while waiting for the client) */
+const hasDocs=r=>!!r.by&&r.by!=='-';
+function navList(){ return rows.filter(r=>match(r)&&hasDocs(r)); }
+function renderReview(){
+  const d=curDoc(), list=navList(), i=list.findIndex(r=>r.id===RV.id);
+  $('rvSub').textContent=d.t.name+(d.latest?'':` · Version ${d.n}`);
+  $('rvTag').innerHTML=`<span class="tag t-${d.x.s}">${ST[d.x.s]}</span>`;
+  /* one note that always sits under the header; only its colour and text change */
+  const has=d.x.by&&d.x.by!=='-', older=d.latest?d.r.v.length:0;
+  let st,txt;
+  if(d.x.s==='rej'){ st='rej'; txt=`<b>Rejected by ${esc(d.x.rvb&&d.x.rvb!=='-'?d.x.rvb:'Vicky')} on ${d.x.rvo&&d.x.rvo!=='-'?d.x.rvo:'-'}.</b> ${esc(d.x.why||WHY[0])}`; }
+  else if(d.x.s==='ok'){ st='ok'; txt=`<b>Verified by ${esc(d.x.rvb)} on ${d.x.rvo}.</b>`; }
+  else if(has){ st='info'; txt=`<b>Waiting for your review.</b> This is version ${d.n}${older?`; ${older} earlier version${older>1?'s were':' was'} rejected`:''}.`; }
+  else { st='muted'; txt=`<b>Waiting for the client.</b> No new file has been submitted for this document yet.`; }
+  if(RV.done) txt+=` <b>All caught up</b>: nothing else is waiting for review.`;
+  const nb=$('rvNote'); nb.className='rnote '+st; nb.innerHTML=`${ic(st==='ok'?'check':'info')}<div>${txt}</div>`;
+  renderViewer();
+  reviewControls();
+}
+function reviewControls(){
+  const d=curDoc();
+  $('rvPrev').disabled=switching||!neighbour(-1); $('rvNext').disabled=switching||!neighbour(1);
+  $('rvReject').disabled=$('rvVerify').disabled=switching;
+  const left=navList().filter(r=>r.s==='rev').length;
+  $('rvCount').textContent=left?`${left} waiting for review`:'Nothing left to review';
+  $('rvActs').hidden=!(d.latest&&d.x.s==='rev');
+}
+/* previous / next document in table order, even if the current one has just dropped out of the active filter */
+function neighbour(dir){
+  const list=navList(), pos=id=>rows.findIndex(r=>r.id===id), me=pos(RV.id);
+  const c=list.filter(r=>dir>0?pos(r.id)>me:pos(r.id)<me);
+  return dir>0?c[0]:c[c.length-1];
+}
+/* next document waiting for review after the current one, wrapping around the table */
+function nextPending(){
+  const list=navList(), me=rows.findIndex(r=>r.id===RV.id), pos=id=>rows.findIndex(r=>r.id===id);
+  const wait=list.filter(r=>r.s==='rev'&&r.id!==RV.id);
+  return wait.find(r=>pos(r.id)>me)||wait[0];
+}
+/* only the document page fades out and back in; header, note and the dark viewer frame stay put */
+let switching=false;
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pageEls=()=>[...$('rvViewer').querySelectorAll('.vbody,.vempty,.vbar .fn,.vbar .pg')];
+async function swapTo(next){
+  if(calm()){ RV=next; renderReview(); return; }
+  await Promise.all(pageEls().map(e=>e.animate([{opacity:1},{opacity:0}],{duration:280,easing:'ease-in',fill:'forwards'}).finished));
+  RV=next; renderReview(); $('rvViewer').querySelector('.vbody')?.scrollTo(0,0);
+  await Promise.all(pageEls().map(e=>e.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'}).finished));
+}
+function lockReview(on){ switching=on; ['rvPrev','rvNext','rvReject','rvVerify'].forEach(i=>{ if(on) $(i).disabled=true; }); }
+async function afterDecision(){
+  renderRows(); lockReview(true);
+  renderReview(); lockReview(true);
+  const nx=nextPending();
+  if(!nx){ switching=false; RV={...RV,done:true}; renderReview(); return; }
+  $('rvCount').textContent='Moving to the next document…';
+  await new Promise(r=>setTimeout(r,calm()?0:1200));
+  if(!RV) { switching=false; return; }
+  await swapTo({id:nx.id,vi:undefined,zoom:RV.zoom,page:1,rot:0});
+  switching=false; if(RV) reviewControls();
+}
+function openReview(id,vi){ RV={id,vi,zoom:100,page:1,rot:0}; renderReview(); openModal('mReview'); }
+function closeReview(){ closeModal('mReview'); RV=null; switching=false; }
+async function stepReview(dir){ if(switching) return; const nx=neighbour(dir); if(!nx) return; lockReview(true); await swapTo({id:nx.id,vi:undefined,zoom:RV.zoom,page:1,rot:0}); switching=false; if(RV) reviewControls(); }
+$('rvX').onclick=closeReview; $('rvPrev').onclick=()=>stepReview(-1); $('rvNext').onclick=()=>stepReview(1);
+$('rvViewer').addEventListener('click',e=>{
+  const b=e.target.closest('[data-vw]'); if(!b) return; const a=b.dataset.vw;
+  if(a==='last'){ RV={...RV,vi:0,page:1,rot:0}; renderReview(); return; }
+  if(a==='in') RV.zoom=Math.min(200,RV.zoom+25); else if(a==='out') RV.zoom=Math.max(50,RV.zoom-25);
+  else if(a==='fit'){ const w=$('vbody').clientWidth-32; RV.zoom=Math.max(50,Math.min(200,Math.round(w/720*100))); RV.rot=0; }
+  else if(a==='rot') RV.rot=(RV.rot+90)%360;
+  const top=$('vbody').scrollTop; renderViewer(); $('vbody').scrollTop=top; $('rvViewer').querySelector(`[data-vw="${a}"]`)?.focus();
+});
+$('rvVerify').onclick=()=>{
+  if(switching) return; const d=curDoc(); Object.assign(d.r,{s:'ok',rvb:'You',rvo:fmt(today())}); picked.delete(d.r.id); fresh=new Set([d.r.id]);
+  toast('Document Verified',`${d.t.name} has been verified.`); afterDecision();
+};
+const openReject=()=>{ $('rjT').value=''; $('rjC').textContent='0/500'; $('rjOk').disabled=true; $('mReject').classList.add('on'); $('bd4').classList.add('on'); setTimeout(()=>$('rjT').focus(),60); };
+const closeReject=()=>{ $('mReject').classList.remove('on'); $('bd4').classList.remove('on'); };
+$('rvReject').onclick=openReject; $('rjCancel').onclick=closeReject; $('bd4').onclick=closeReject;
+$('rjT').addEventListener('input',e=>{ $('rjC').textContent=`${e.target.value.length}/500`; $('rjOk').disabled=!e.target.value.trim(); });
+$('rjOk').onclick=()=>{
+  const d=curDoc(), why=$('rjT').value.trim(); if(!why) return;
+  Object.assign(d.r,{s:'rej',rvb:'You',rvo:fmt(today()),why}); fresh=new Set([d.r.id]);
+  closeReject(); toast('Document Rejected',`${d.t.name} has been rejected.`); afterDecision();
+};
+
+/* ---------- global keys ---------- */
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape') return;
+  if($('mDiscard').classList.contains('on')){ closeModal('mDiscard'); return; }
+  if($('mDone').classList.contains('on')){ $('mDone').querySelector('[data-close]').click(); return; }
+  if($('mReject').classList.contains('on')){ closeReject(); return; }
+  if($('mWhy').classList.contains('on')){ closeWhy(); return; }
+  if($('mReview').classList.contains('on')){ closeReview(); return; }
+  if($('mWarn').classList.contains('on')){ $('wCancel').click(); return; }
+  if($('mForm').classList.contains('on')){ closeForm(); return; }
+  if(S.open){ closeDD(); return; }
+  if(corpId){ closeCorp(false); return; }
+  if($('drawer').classList.contains('on')){ closeReq(); return; }
+  if(M) closeManage();
+});
+$('resetAll').onclick=()=>{ CATALOG=CATALOG0(); rows=cloneRows(); fresh=new Set(); expanded=new Set(); picked=new Set(); FL.s.clear(); FL.by.clear(); FL.rb.clear(); FMS.forEach(m=>m.refresh()); renderRows(); $('screenNote').textContent='No screening has been run for this entity'; toast('Prototype reset','Everything is back to its starting state.'); };
+
+$('rows').addEventListener('click',e=>{
+  if(e.target.closest('[data-clear]')){ clearFilters(); return; }
+  const w=e.target.closest('[data-why]'); if(w){ openWhy(w.dataset.why); return; }
+  const rv=e.target.closest('[data-review]'); if(rv){ const [id,i]=rv.dataset.review.split(':'); openReview(id,i===undefined?undefined:+i); return; }
+  const b=e.target.closest('[data-exp]'); if(!b) return; const id=b.dataset.exp; expanded.has(id)?expanded.delete(id):expanded.add(id); fresh=new Set(); renderRows(); document.querySelector(`[data-exp="${id}"]`)?.focus(); });
+$('rows').addEventListener('change',e=>{ const id=e.target.dataset.pick; if(!id) return; e.target.checked?picked.add(id):picked.delete(id); e.target.closest('tr').classList.toggle('sel',e.target.checked); syncPicked(); });
+$('pickAll').addEventListener('change',e=>{ const ids=rows.filter(r=>r.s!=='ok'&&match(r)).map(r=>r.id); ids.forEach(id=>e.target.checked?picked.add(id):picked.delete(id)); fresh=new Set(); renderRows(); });
+function openWhy(key){
+  const [id,i]=key.split(':'), r=rows.find(x=>x.id===id), x=i===undefined?r:r.v[+i];
+  $('whyP').textContent=x.why||WHY[0];
+  $('whyM').textContent=`${typeOf(id).name}${i===undefined?'':' · Version '+x.n} · Rejected by ${x.rvb&&x.rvb!=='-'?x.rvb:'Vicky'} on ${x.rvo&&x.rvo!=='-'?x.rvo:x.on}`;
+  openModal('mWhy');
+}
+const closeWhy=()=>closeModal('mWhy');
+$('whyX').onclick=closeWhy; $('whyOk').onclick=closeWhy;
+{ const sc=document.querySelector('.tcard .scroll'); const upd=()=>sc.classList.toggle('sh',sc.scrollLeft>0); sc.addEventListener('scroll',upd,{passive:true}); }
+renderRows();
+}
+</script>
+</body>
+</html>
