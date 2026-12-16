@@ -9,8 +9,17 @@ Portfolio prototype for a Senior Product Designer job search. The designer speak
 - Ask before changing any component in the Sublibrary or the design system.
 
 ## Current state
-- `index.html` is a single-file coded prototype (published as a private claude.ai artifact). It was rebuilt by hand from Figma tokens and screenshots, so it is close but not pixel-identical. Icons are hand-drawn stand-ins, not Aptvise Icons.
-- Next step: rebuild as a real project (for example Vite + React + TypeScript), use the Figma MCP `get_design_context` per screen for exact values, export Aptvise icons as SVG, then compare each screen side by side with Figma.
+- Live site (GitHub Pages, built from `main`): https://thithaithaonguyenjoy.github.io/kyb-prototype/
+- **v1.0** (tag): `index.html`, a single-file prototype rebuilt by hand from Figma tokens and screenshots. Close to Figma but not pixel-identical; icons are hand-drawn stand-ins.
+- **v2 (branch `rebuild/antd`)**: rebuild with React + TypeScript + **Ant Design**. The Aptvise design system is Ant Design with its own token values (Figma variables are named like antd tokens: `colorPrimary`, `controlHeight`, `Select/activeBorderColor`, `Drawer/footerPaddingInline`…). Put Aptvise into the antd theme (global + component tokens) instead of restyling components by hand; use antd components wherever one exists.
+
+## Working conventions
+- **`main` is the stable version**: it is what GitHub Pages serves and what the portfolio links to. Only finished, working changes go into `main`.
+- **Big or multi-step work gets its own branch**, named by purpose: `rebuild/…`, `feat/…`, `fix/…` (for example `rebuild/antd`, `feat/cases-tab`, `fix/review-note-spacing`). Merge into `main` when done, then delete the branch.
+- **Small one-shot fixes** (copy, spacing) may be committed straight to `main`.
+- **Commits**: one change per commit, message says where and what, for example `Review modal: note hugs its text`.
+- **Tags mark milestones**: `v1.0` = single-file HTML prototype; `v2.0` = Ant Design rebuild with all flows.
+- **New feedback from the designer becomes a rule in this file**, in the same commit as the code change.
 
 ## Design tokens in use (from Figma variables)
 - Font Inter. Body 14/22, small 12/20, large 16/24, H3 24/32.
