@@ -12,6 +12,12 @@ Portfolio prototype for a Senior Product Designer job search. The designer speak
 - Live site (GitHub Pages, built from `main`): https://thithaithaonguyenjoy.github.io/kyb-prototype/
 - **v1.0** (tag): `index.html`, a single-file prototype rebuilt by hand from Figma tokens and screenshots. Close to Figma but not pixel-identical; icons are hand-drawn stand-ins.
 - **v2 (branch `rebuild/antd`)**: rebuild with React + TypeScript + **Ant Design**. The Aptvise design system is Ant Design with its own token values (Figma variables are named like antd tokens: `colorPrimary`, `controlHeight`, `Select/activeBorderColor`, `Drawer/footerPaddingInline`…). Put Aptvise into the antd theme (global + component tokens) instead of restyling components by hand; use antd components wherever one exists.
+  - Stack: Vite 8, React 19, TypeScript 5.9, antd 6.7, @ant-design/icons (stand-ins until Aptvise icons are exported as SVG). Run `npm run dev`; test with `python3 tests/flows.py` against `vite preview`.
+  - Theme: `src/theme/aptvise.ts`, values read from the Figma variable collections (seed, map, alias, components) and effect styles of the design system master.
+  - Motion: `src/theme/motion.css`. Use `transitionName="calm-fade"` on Select (via `CalmSelect`) and `transitionName="calm-modal-fade"` on every Modal. Use keyframe animations, not CSS transitions, for enter/leave: a popup only unmounts when its animation ends.
+  - Dropdowns: always use `CalmSelect` (hover-out close, 300ms fade) instead of a bare antd `Select`.
+  - Links: KYC screens use `colorPrimaryText` for document names and versions (Figma), set as `colorLink` on the Button and Typography component tokens. Status tags are `variant="outlined"`. The required `*` sits after the label.
+  - Publishing: GitHub Pages serves `main` from the root, which only works for v1. Before merging v2, decide how to publish the build: a GitHub Actions workflow (the designer switches Pages to "GitHub Actions") or a built `docs/` folder (Pages source `/docs`).
 
 ## Working conventions
 - **`main` is the stable version**: it is what GitHub Pages serves and what the portfolio links to. Only finished, working changes go into `main`.
