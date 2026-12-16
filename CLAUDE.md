@@ -1,0 +1,45 @@
+# Aptvise KYB – Entity documents prototype
+
+Portfolio prototype for a Senior Product Designer job search. The designer speaks Vietnamese: reply in Vietnamese.
+
+## Sources of truth (Figma)
+- KYC design file: https://www.figma.com/design/wdR2bsLvG94dNZak8YkU7d/KYC-w-Prototype (page **Prototype v2** is the cleaned-up copy; the original **Prototype** page is kept for reference)
+- Design system master: https://www.figma.com/design/jR5irgUW80xN4yQnBWnSxh/Aptvise-Design-System-w-prototype
+- Sublibrary (components built from the master): https://www.figma.com/design/Xl6sVwCP1IEar4OmnkRP4I/Sublib-w-prototype
+- Ask before changing any component in the Sublibrary or the design system.
+
+## Current state
+- `index.html` is a single-file coded prototype (published as a private claude.ai artifact). It was rebuilt by hand from Figma tokens and screenshots, so it is close but not pixel-identical. Icons are hand-drawn stand-ins, not Aptvise Icons.
+- Next step: rebuild as a real project (for example Vite + React + TypeScript), use the Figma MCP `get_design_context` per screen for exact values, export Aptvise icons as SVG, then compare each screen side by side with Figma.
+
+## Design tokens in use (from Figma variables)
+- Font Inter. Body 14/22, small 12/20, large 16/24, H3 24/32.
+- colorPrimary #3730a3, colorPrimaryBg #eeecfb, colorText #1f2937, colorTextSecondary #4b5563, colorTextDescription #6b7280, placeholder #b0b4bc
+- colorBorder #d2d5db, colorBorderSecondary #e8eaed, colorSplit #eeeff1, colorBgLayout #f3f4f5, table header #fafbfc
+- Success #16ab7d / bg #e6fff7, Error #e02424 / bg #fff2f2, Info #1677ff / bg #e6f4ff / border #91caff, Warning #faad14
+- Radius 6 (controls), 8 (cards, modals), control height 32, drawer width 736.
+- Shadow (boxShadowSecondary): 0 6 16 #00000014, 0 3 6 -4 #0000001f, 0 9 28 8 #0000000d
+
+## Flows that exist
+1. **Document Requirements table**: filters (Status, Submitted By, Requested By; multi-select with chips), row selection (Verified rows locked), expandable versions, Rejected tag opens "Reason for rejection".
+2. **Request Information drawer**: searchable multi-selects for Business Documents, Related Individual Contacts, Corporate Shareholders (nested drawer, same 736px width); form details (Form Name 0/50, Description 0/200, Submission Deadline required); **Form Delivery** (Send via Email switch, Sender fixed `kycapp@athr.com`, Recipient single select) → "Request Link Created" modal → toast. Selected table rows prefill Business Documents.
+3. **Manage Document Types drawer**: filter All/Corporate/Individual/Inactive + search; in-use types are checked and disabled (tooltip); inactive types disabled (tooltip); Create New / Update modal (duplicate-name check) → update warning → toast; Update applies to the table.
+4. **Review Document modal** (open by clicking a document type name in the table): PDF-like viewer (page, zoom, fit, rotate), Verify / Reject (reason required). After a decision it moves to the next document waiting for review; Previous / Next for manual navigation.
+5. **View Document Type** (read-only) from document names inside the Request Information drawer.
+
+## Domain model (important)
+- A **document type is a drawer on a shelf**; every submitted document is a **version** stored in it, including the latest. Expanding a row lists all versions, newest first, the newest labelled **Latest**.
+- A document type name is clickable **only when there is a submitted document to review** (Pending Review, Rejected, Verified). Not Requested, Submission Pending and Submission Delayed show the name as plain black text: no hover, no click. Previous / Next skip those.
+- Re-requesting a document keeps the old submission as a version.
+
+## Interaction rules from the designer's feedback
+- Keep motion **subtle and calm**. No bouncing, scaling or flashing.
+- Count tags ("3 selected") just change the number: no animation.
+- List items: fade in 160ms when added; fade + collapse 160ms when removed. No slide, no highlight flash.
+- Selecting/deselecting inside an open dropdown must **not** re-render or re-animate the dropdown; only the option state, the tag and the list change.
+- Dropdowns: hover state on options; mouse and keyboard share one highlight; open with a 120ms fade; close ~300ms after the pointer leaves (fading out over those 300ms), only once the pointer has been inside; cancel if it comes back. Open upwards when there is no room below.
+- The newest selection in Business Documents goes to the **bottom** of the list.
+- Nested drawer on top of a drawer uses the **same width**.
+- Review modal: the note under the header **stays in place and only changes colour and text**, and its height **hugs the text**. When switching documents only the document page fades (out 280ms, in 420ms); header, note and viewer frame stay. After Verify/Reject wait ~1.2s before switching.
+- Toast = Notification component: 384px wide, padding 20/24, radius 8, 24px circle-check icon, 16/24 medium title with a close button, 14/22 description, bottom-left 24px.
+- Vertical spacing between form fields is equal (20px); textarea counters sit inside the field, bottom-right, like the input counter.
