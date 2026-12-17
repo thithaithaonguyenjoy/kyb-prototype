@@ -1,0 +1,65 @@
+/*
+ * Calm motion (CLAUDE.md "Interaction rules"): fades only, no bounce, no scale, no slide.
+ * Components opt in with transitionName="calm-fade".
+ */
+/* keyframes, not transitions: an animation always ends (and lets the popup unmount),
+   even when the dropdown is already at opacity 0 after a hover-out fade */
+@keyframes calm-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes calm-out { from { opacity: 1; } to { opacity: 0; } }
+.calm-fade-enter,
+.calm-fade-appear {
+  opacity: 0;
+}
+.calm-fade-enter.calm-fade-enter-active,
+.calm-fade-appear.calm-fade-appear-active {
+  animation: calm-in 120ms ease-out both;
+}
+.calm-fade-leave.calm-fade-leave-active {
+  animation: calm-out 120ms ease-in both;
+  pointer-events: none;
+}
+
+/* dropdown left by the pointer: fade out over 300ms, then it closes (stays at 0 while it leaves) */
+.ant-select-dropdown.is-fading {
+  opacity: 0 !important;
+  transition: opacity 300ms ease-in !important;
+}
+
+/* Modals fade in place (antd default zooms). Set on each Modal with transitionName="calm-fade". */
+.calm-modal-fade-enter,
+.calm-modal-fade-appear {
+  opacity: 0;
+}
+.calm-modal-fade-enter.calm-modal-fade-enter-active,
+.calm-modal-fade-appear.calm-modal-fade-appear-active {
+  animation: calm-in 200ms ease-out both;
+}
+.calm-modal-fade-leave.calm-modal-fade-leave-active {
+  animation: calm-out 160ms ease-in both;
+  pointer-events: none;
+}
+
+/* list items: fade in 160ms when added; fade + collapse 160ms when removed */
+@keyframes calm-item-in {
+  from { opacity: 0; }
+}
+.calm-item-enter {
+  animation: calm-item-in 160ms ease-out;
+}
+.calm-item {
+  overflow: hidden;
+  transition: max-height 160ms ease-out, opacity 160ms ease-out, padding 160ms ease-out;
+}
+.calm-item.is-leaving {
+  max-height: 0 !important;
+  opacity: 0;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

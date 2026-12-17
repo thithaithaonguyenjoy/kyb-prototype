@@ -1,14 +1,42 @@
 # Aptvise KYB · Entity documents prototype
 
-Interactive coded prototype of the document flows on the KYB entity details page, built for a Senior Product Designer portfolio.
+Interactive coded prototype of the document flows on the KYB entity details page, built for a Senior Product Designer portfolio. Everything runs in the browser with sample data; nothing is sent anywhere.
 
-Open `index.html` in a browser. Everything runs in the page with sample data; nothing is sent anywhere.
+- **v1.0** – single-file HTML prototype, kept in [`legacy/index.html`](legacy/index.html).
+- **v2** – React + TypeScript + Ant Design 6, themed with the Aptvise design system (Figma variables → antd tokens).
+
+## Run v2 locally
+```bash
+npm install
+npm run dev        # http://localhost:5173/kyb-prototype/
+npm run build      # production build in dist/
+```
+
+## Test
+With `npm run build && npx vite preview` running:
+```bash
+python3 tests/flows.py   # Playwright, walks through all five flows
+```
+
+## Structure
+```
+src/
+  theme/aptvise.ts      Aptvise → antd theme (global + component tokens from Figma)
+  theme/motion.css      calm motion: fades only, no bounce, no scale
+  data/model.ts         sample data and domain model (document types, versions)
+  state.tsx             shared prototype state
+  components/           CalmSelect, CalmList, StatusTag, DocViewer
+  flows/                DocumentTable, RequestDrawer, ManageDrawer, DocTypeModal,
+                        ReviewModal, RejectionReasonModal
+legacy/index.html       v1.0 prototype
+```
 
 ## Flows
 - **Document Requirements table**: filters, row selection, expandable document versions, rejection reasons
 - **Request Information** drawer: requirements, form details, Form Delivery, request link
 - **Manage Document Types** drawer: filter, search, create, update
 - **Review Document**: document viewer with Verify / Reject and next-document navigation
+- **View Document Type**: read-only, from document names in Request Information
 
 ## Design sources
 Designed in Figma with the Aptvise design system and its sublibrary. See `CLAUDE.md` for links, tokens, the domain model and interaction rules.
