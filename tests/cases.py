@@ -22,10 +22,14 @@ with sync_playwright() as p:
     pg.get_by_role('button',name='Hide the related parties of Conroy LLC').click(); pg.wait_for_timeout(250)
     check('email collect tag for missing email', 'Submission Delayed' in pg.locator('.cases-table tr.ant-table-row', has_text='Moses Macejkovic').inner_text())
     # eKYC with nothing selected
-    pg.get_by_role('button',name='Request eKYC').click(); pg.wait_for_timeout(300)
-    check('eKYC asks to select', pg.get_by_text('Select who should do eKYC').count()==1)
-    pg.get_by_label('Select Ira Grant').check(); pg.get_by_label('Select Conroy LLC').check()
-    pg.get_by_role('button',name='Request eKYC').click(); pg.wait_for_timeout(300)
+    ek=lambda: pg.locator('.table-card button', has_text='Request eKYC')
+    check('eKYC disabled with nothing ticked', ek().is_disabled())
+    pg.get_by_label('Select Elvira Rohan').check(); pg.wait_for_timeout(100)
+    check('eKYC disabled for someone without email', ek().is_disabled())
+    pg.get_by_label('Select Elvira Rohan').uncheck()
+    pg.get_by_label('Select Ira Grant').check(); pg.get_by_label('Select Conroy LLC').check(); pg.wait_for_timeout(100)
+    check('eKYC enabled, counts eligible: '+ek().inner_text(), not ek().is_disabled() and '(1)' in ek().inner_text())
+    ek().click(); pg.wait_for_timeout(300)
     check('eKYC sent skips corporate', pg.get_by_text('1 selected party was skipped').count()==1)
     # request info prefill from cases
     pg.get_by_label('Select Ira Grant').check(); pg.get_by_label('Select Conroy LLC').check()
