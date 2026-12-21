@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { App } from 'antd';
 import { catalog0, rows0, matchFilters, WHY, hasDocs, type DocType, type Filters, type Row } from './data/model';
 import { ENTITY_ID, PARTIES, cases0, partyOf, partyRows0, type Party } from './data/parties';
-import { autoDelay, checklist, docStatus, kycStatus, riskOf, type CaseState, type Ctx } from './data/logic';
+import { autoDelay, canRequestEkyc, checklist, docStatus, kycStatus, riskOf, type CaseState, type Ctx } from './data/logic';
 import { rel, today } from './data/dates';
 
 /** Where the user is: the entity page (tabs Cases / Documents) or one related party's KYC page. */
@@ -117,7 +117,7 @@ function useKybState() {
 
   /** Request eKYC: sends the link (Not Started → Submission Pending). Returns who got it. */
   const requestEkyc = (ids: string[]) => {
-    const sent = ids.map(partyOf).filter((p): p is Party => !!p && p.type === 'Individual' && !!p.email && cases[p.id].ekyc !== 'done' && cases[p.id].ekyc !== 'progress');
+    const sent = ids.map(partyOf).filter((p): p is Party => !!p && canRequestEkyc(ctx, p));
     setCases((c) => { const n = { ...c }; sent.forEach((p) => { n[p.id] = { ...n[p.id], ekyc: 'pend', updatedBy: 'You', updatedOn: today(), requestedBy: 'You', requestedOn: today() }; }); return n; });
     return sent;
   };
@@ -150,6 +150,7 @@ function useKybState() {
   const docStatusOf = useCallback((id: string) => docStatus(docsOf(id)), [docsOf]);
   const riskFor = useCallback((id: string) => riskOf(ctx, id), [ctx]);
   const checklistOf = useCallback((id: string) => checklist(ctx, id, partyOf(id)), [ctx]);
+  const ekycAllowed = useCallback((p: Party) => canRequestEkyc(ctx, p), [ctx]);
 
   // ---------------------------------------------------------------- navigation
   useEffect(() => {
@@ -191,7 +192,7 @@ function useKybState() {
     filters, setFilters, fresh, setFresh,
     view, go, party, partyInfo, casePicked, setCasePicked,
     cases, docsOf, requestDocs, requestEkyc, runAml, simulate, touch,
-    kycOf, docStatusOf, riskFor, checklistOf,
+    kycOf, docStatusOf, riskFor, checklistOf, ekycAllowed,
     typeOf, match, filtering, toast, reset,
     allParties: PARTIES,
   };

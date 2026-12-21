@@ -61,6 +61,20 @@ export function kycStatus(c: Ctx, p: Party): KycStatus {
   return 'progress';
 }
 
+/**
+ * eKYC can be requested only for an individual who has an email address (the link is sent
+ * by email) and who hasn't started eKYC yet (Not Started, or Submission Pending to resend).
+ * People without an email can't get the link: the button is disabled, never skipped later.
+ */
+export type EkycBlock = 'notIndividual' | 'noEmail' | 'started' | null;
+export function ekycBlock(c: Ctx, p: Party): EkycBlock {
+  if (p.type !== 'Individual') return 'notIndividual';
+  if (!p.email) return 'noEmail';
+  const e = c.cases[p.id].ekyc;
+  return e === 'progress' || e === 'done' ? 'started' : null;
+}
+export const canRequestEkyc = (c: Ctx, p: Party) => ekycBlock(c, p) === null;
+
 /** Risk is only known once the AML provider has returned it. */
 export const riskOf = (c: Ctx, id: string): Risk | undefined => (c.cases[id]?.aml === 'done' ? c.cases[id].risk : undefined);
 

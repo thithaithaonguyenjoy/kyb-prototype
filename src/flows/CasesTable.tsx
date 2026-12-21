@@ -118,14 +118,20 @@ export function CasesTable({ owner, onRequest }: { owner: string; onRequest: () 
   );
 
   const clear = () => setF(noF());
-  // eKYC (ID check, liveness, face match) is for individuals with an email address
+  // who can get an eKYC link: rule in logic.ts canRequestEkyc (individual, has an email, not started).
+  // The button stays disabled until at least one of them is ticked.
+  const picked = all.filter((p) => k.casePicked.includes(p.id));
+  const eligible = picked.filter((p) => k.ekycAllowed(p));
+  const noEmail = picked.filter((p) => p.type === 'Individual' && !p.email);
+  const ekycHint = !picked.length
+    ? 'Tick the individuals who should do eKYC'
+    : !eligible.length
+      ? (noEmail.length === picked.length ? 'eKYC needs an email address. The selected individuals don’t have one yet.' : 'None of the selected parties can get an eKYC link: it needs an individual with an email who hasn’t started eKYC.')
+      : undefined;
   const requestEkyc = () => {
-    const picked = all.filter((p) => k.casePicked.includes(p.id));
-    const ok = k.requestEkyc(picked.map((p) => p.id));
-    if (!picked.length) return k.toast('Select who should do eKYC', 'Tick the related parties in the table first, then send them the eKYC link.', 'error');
-    if (!ok.length) return k.toast('No eKYC link sent', 'eKYC is for individuals with an email address who haven’t done it yet. None of the selected parties qualify.', 'error');
-    const skipped = picked.length - ok.length;
-    k.toast('eKYC link sent', `The eKYC link was emailed to ${ok.length === 1 ? ok[0].name : `${ok.length} individuals`}.${skipped ? ` ${skipped} selected part${skipped > 1 ? 'ies were' : 'y was'} skipped: no email, not an individual, or eKYC already started.` : ''}`);
+    const sent = k.requestEkyc(eligible.map((p) => p.id));
+    const skipped = picked.length - sent.length;
+    k.toast('eKYC link sent', `The eKYC link was emailed to ${sent.length === 1 ? sent[0].name : `${sent.length} individuals`}.${skipped ? ` ${skipped} selected part${skipped > 1 ? 'ies were' : 'y was'} skipped: no email, not an individual, or eKYC already started.` : ''}`);
     k.setCasePicked([]);
   };
   return (
@@ -135,7 +141,11 @@ export function CasesTable({ owner, onRequest }: { owner: string; onRequest: () 
         count={filtering ? `${visible.length} of ${all.length}` : all.length}
         picked={k.casePicked.length}
         actions={<>
-          <Button color="primary" variant="filled" icon={<Link size={16} />} onClick={requestEkyc}>Request eKYC</Button>
+          <Tooltip title={ekycHint}>
+            <Button color="primary" variant="filled" icon={<Link size={16} />} disabled={!eligible.length} onClick={requestEkyc}>
+              {eligible.length && eligible.length < picked.length ? `Request eKYC (${eligible.length})` : 'Request eKYC'}
+            </Button>
+          </Tooltip>
           <Button color="primary" variant="filled" icon={<Send size={16} />} onClick={onRequest}>Request Information</Button>
         </>}
       />
