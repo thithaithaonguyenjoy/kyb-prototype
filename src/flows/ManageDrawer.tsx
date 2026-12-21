@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button, Checkbox, Drawer, Flex, Input, Modal, Space, Tag, Tooltip, Typography, theme } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { Plus } from 'lucide-react';
 import { useKyb } from '../state';
 import { CalmSelect } from '../components/CalmSelect';
 import { DRAWER_WIDTH } from '../theme/aptvise';
@@ -95,7 +95,7 @@ export function ManageDrawer({ open, onClose, onEdit, docTypeOpen }: {
               />
               <Input.Search placeholder="Search document" aria-label="Search document" allowClear value={q} onChange={(e) => setQ(e.target.value)} enterButton />
             </Space.Compact>
-            <Button color="primary" variant="filled" icon={<PlusOutlined />} onClick={() => edit(null)}>Create New</Button>
+            <Button color="primary" variant="filled" icon={<Plus size={16} />} onClick={() => edit(null)}>Create New</Button>
           </Flex>
           <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12, lineHeight: '20px', marginTop: 8 }}>
             {draft.length} document type{draft.length === 1 ? '' : 's'} required for this entity

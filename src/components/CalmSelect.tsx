@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Select, type SelectProps } from 'antd';
+import { ChevronDown } from 'lucide-react';
 
 /**
  * antd Select with the dropdown behaviour from the designer's feedback (CLAUDE.md):
@@ -59,6 +60,8 @@ export function CalmSelect<V = unknown>(props: SelectProps<V>) {
     <div className="calm-select" onPointerEnter={enter('trigger')} onPointerLeave={leave('trigger')}>
       <Select<V>
         transitionName="calm-fade"
+        // Figma Select ".Suffix Icon": Aptvise chevron-down, 12px
+        suffixIcon={<ChevronDown size={12} />}
         {...rest}
         open={isOpen}
         onOpenChange={change}

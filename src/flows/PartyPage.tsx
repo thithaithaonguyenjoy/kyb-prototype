@@ -1,5 +1,5 @@
-import { Breadcrumb, Button, Card, Descriptions, Flex, Tabs, Tag, Tooltip, Typography, theme } from 'antd';
-import { CheckCircleOutlined, LinkOutlined } from '@ant-design/icons';
+import { Breadcrumb, Button, Card, Flex, Tabs, Tag, Tooltip, Typography, theme } from 'antd';
+import { ChevronRight, CircleCheck, Link } from 'lucide-react';
 import { useKyb } from '../state';
 import { OverviewCards } from '../components/OverviewCards';
 import { CasesTable, KycTag } from './CasesTable';
@@ -18,7 +18,7 @@ function EkycCard({ p }: { p: Party }) {
   const e = k.cases[p.id].ekyc;
   const done = e === 'done';
   const at = 'Jun 23, 2026, 2:01:27 PM';
-  const pass = (t: string) => <Tag variant="outlined" color="success" icon={<CheckCircleOutlined />}>{t}</Tag>;
+  const pass = (t: string) => <Tag variant="outlined" color="success" icon={<CircleCheck size={12} />}>{t}</Tag>;
   const send = () => {
     if (e === 'progress') return k.toast('eKYC link resent', `The eKYC link was emailed to ${p.email} again. ${p.name} has already started.`);
     k.requestEkyc([p.id]);
@@ -26,7 +26,7 @@ function EkycCard({ p }: { p: Party }) {
   };
   const button = !done && (
     <Tooltip title={p.email ? undefined : `Add an email address for ${p.name} to send the eKYC link`}>
-      <Button color="primary" variant="filled" icon={<LinkOutlined />} disabled={!p.email} onClick={send}>
+      <Button color="primary" variant="filled" icon={<Link size={16} />} disabled={!p.email} onClick={send}>
         {e === 'notStarted' ? 'Send eKYC link' : 'Resend'}
       </Button>
     </Tooltip>
@@ -40,27 +40,25 @@ function EkycCard({ p }: { p: Party }) {
     <Card variant="borderless" styles={{ body: { padding: 16 } }}>
       <Flex justify="space-between" align="center" style={{ marginBottom: 16 }} gap={12}>
         <Flex align="center" gap={12}>
-          <Typography.Title level={5} style={{ margin: 0 }}>eKYC</Typography.Title>
+          <span className="card-title">eKYC</span>
           <KycTag s={e} />
         </Flex>
         {button}
       </Flex>
       {done ? (
-        <Descriptions
-          className="ekyc"
-          column={{ xs: 1, md: 2 }}
-          colon={false}
-          size="small"
-          items={[
-            { key: 'c', label: 'Created at', children: at },
-            { key: 'l', label: 'Liveness check result & liveness video', children: <Flex gap={8} align="center">{pass('Passed')}<Typography.Link>Watch video</Typography.Link></Flex> },
-            { key: 'd', label: 'Device & IP address', children: 'iPhone 15 · Safari · 116.88.42.10' },
-            { key: 'f', label: 'Face match result', children: pass('98% match') },
-            { key: 't', label: 'KYC time', children: 'Jun 23, 2026, 2:09:03 PM' },
-            { key: 'p', label: 'Provider', children: 'Didit' },
-            { key: 'i', label: 'ID verification result', children: pass('ID authentic') },
-          ]}
-        />
+        // Figma "Didit Result": two columns, each a list of "label value" lines 12px apart
+        <div className="ekyc">
+          {[
+            [['Created at', at], ['Device & IP address', 'iPhone 15 · Safari · 116.88.42.10'], ['KYC time', 'Jun 23, 2026, 2:09:03 PM'], ['KYC status', <KycTag key="s" s={e} />], ['ID verification result', pass('ID authentic')]],
+            [['Liveness check result & liveness video', <Flex key="l" gap={8} align="center">{pass('Passed')}<Typography.Link>Watch video</Typography.Link></Flex>], ['Face match result', pass('98% match')], ['Provider', 'Didit']],
+          ].map((col, i) => (
+            <dl key={i}>
+              {col.map(([label, value]) => (
+                <div key={String(label)}><dt>{label}</dt><dd>{value}</dd></div>
+              ))}
+            </dl>
+          ))}
+        </div>
       ) : (
         <Typography.Text style={{ color: token.colorTextDescription }}>{text[e]}</Typography.Text>
       )}
@@ -84,7 +82,7 @@ export function PartyPage({ table, onRequest }: { table: TableProps; onRequest: 
   ];
   return (
     <Flex vertical gap={20}>
-      <Breadcrumb items={crumbs} />
+      <Breadcrumb items={crumbs} separator={<ChevronRight size={12} style={{ verticalAlign: -1 }} />} />
       <OverviewCards id={p.id} />
       {p.type === 'Individual' ? (
         <>
@@ -94,9 +92,9 @@ export function PartyPage({ table, onRequest }: { table: TableProps; onRequest: 
       ) : (
         <>
           <Tabs
+            className="kyc-tabs"
             activeKey={k.view.tab}
             onChange={(t) => k.go({ tab: t as 'cases' | 'docs' })}
-            tabBarStyle={{ margin: 0 }}
             items={[{ key: 'cases', label: 'Cases' }, { key: 'docs', label: 'Document' }]}
           />
           {k.view.tab === 'cases' ? <CasesTable owner={p.id} onRequest={onRequest} /> : <DocumentTable {...table} />}
