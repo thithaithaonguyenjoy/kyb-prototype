@@ -9,7 +9,7 @@ import { useKyb } from '../state';
 import { CalmSelect } from '../components/CalmSelect';
 import { CalmList } from '../components/CalmList';
 import { DRAWER_WIDTH } from '../theme/aptvise';
-import { CORP_DOCS, WHY, fmt, hasDocs, type Row } from '../data/model';
+import { CORP_DOCS, fmt } from '../data/model';
 import { ENTITY_ID, PARTIES, childrenOf, partyOf } from '../data/parties';
 
 // related parties of the entity, the same people as in the Cases tab
@@ -105,26 +105,20 @@ export function RequestDrawer({ open, onClose, onViewDocType }: {
     }
     setCreating(true);
     window.setTimeout(() => {
-      const dl = fmt(deadline.toDate()), now = fmt(new Date());
-      // re-requesting keeps the old submission as a version
-      k.setRows((rows) => {
-        const next: Row[] = rows.map((r) => ({ ...r, v: [...r.v] }));
-        sel.docs.forEach((id) => {
-          let r = next.find((x) => x.id === id);
-          if (!r) { r = { id, s: 'none', by: '-', on: '-', dl: '-', ro: '-', rb: '-', rvb: '-', rvo: '-', v: [] }; next.push(r); }
-          if (hasDocs(r)) {
-            r.v.unshift({ n: r.v.length + 1, s: r.s === 'ok' ? 'ok' : 'rej', by: r.by, on: r.on, dl: r.dl, ro: r.ro, rb: r.rb,
-              rvb: r.rvb === '-' ? 'Vicky' : r.rvb, rvo: r.rvo === '-' ? now : r.rvo, why: r.why || WHY[1] });
-          }
-          Object.assign(r, { s: 'pend', dl, ro: now, rb: 'You', by: '-', on: '-', rvb: '-', rvo: '-' });
-        });
-        return next;
-      });
+      const dl = fmt(deadline.toDate());
+      // documents → Submission Pending for this party, the ticked contacts (their documents not
+      // requested yet) and the ticked corporate shareholders (the documents chosen for each)
+      const byParty: Record<string, string[]> = { [party]: sel.docs };
+      if (isEntity) {
+        sel.contacts.forEach((id) => { byParty[id] = k.docsOf(id).filter((r) => r.s === 'none').map((r) => r.id); });
+        sel.corps.forEach((id) => { byParty[id] = corpDocs[id] || []; });
+      }
+      k.requestDocs(byParty, dl);
       k.setFresh([...sel.docs]);
       k.setPicked([]);
-      if (isEntity) k.setScreenNote(sel.corps.length
-        ? `AML screening started for this entity and ${sel.corps.length} corporate shareholder${sel.corps.length > 1 ? 's' : ''}`
-        : 'AML screening started for this entity');
+      k.setCasePicked([]);
+      // AML screening runs for this entity and the corporate shareholders in the request
+      k.runAml(isEntity ? [ENTITY_ID, ...sel.corps] : [party]);
       const s = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'request';
       setCreating(false);
       onClose();

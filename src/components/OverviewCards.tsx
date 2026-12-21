@@ -1,6 +1,7 @@
-import { Avatar, Button, Card, Divider, Flex, Tag, Typography, theme } from 'antd';
-import { ArrowRightOutlined, CheckCircleOutlined, CheckSquareOutlined, ClockCircleOutlined, UserOutlined } from '@ant-design/icons';
-import { RISK_SCORE, screened, type Party, type Risk } from '../data/parties';
+import { Avatar, Button, Card, Divider, Flex, Spin, Tag, Typography, theme } from 'antd';
+import { ArrowRightOutlined, BorderOutlined, CheckCircleOutlined, CheckSquareOutlined, ClockCircleOutlined, UserOutlined } from '@ant-design/icons';
+import { useKyb } from '../state';
+import { ENTITY_ID, RISK_SCORE, partyOf, type Risk } from '../data/parties';
 
 const RISK_WORD: Record<Risk, string> = { low: 'Low', medium: 'Medium', high: 'High' };
 
@@ -9,32 +10,45 @@ function RiskRating({ risk }: { risk?: Risk }) {
   const { token } = theme.useToken();
   const color = risk === 'high' ? token.colorError : risk === 'medium' ? token.colorWarning : token.colorSuccess;
   const score = risk ? RISK_SCORE[risk] : undefined;
+  if (!risk) {
+    // the risk bar appears only once the AML provider has returned a score
+    return (
+      <div className="risk" style={{ flex: 1, minWidth: 220 }}>
+        <div className="risk-labels">Overall risk rating</div>
+        <Typography.Text type="secondary">The risk score appears after AML screening.</Typography.Text>
+      </div>
+    );
+  }
   return (
     <div className="risk" style={{ flex: 1, minWidth: 220 }}>
       <Flex justify="space-between" className="risk-labels">
         <span>Overall risk rating</span><span>Risk score</span>
       </Flex>
       <Flex justify="space-between" align="flex-end">
-        <span className="risk-word" style={{ color: risk ? color : token.colorTextDescription }}>{risk ? RISK_WORD[risk] : 'Not rated yet'}</span>
-        <span className="risk-score" style={{ color: risk ? color : token.colorTextDescription }}>{score ?? '-'}</span>
+        <span className="risk-word" style={{ color }}>{RISK_WORD[risk]}</span>
+        <span className="risk-score" style={{ color }}>{score}</span>
       </Flex>
-      <div className={`risk-bar${risk ? '' : ' is-empty'}`} role="img" aria-label={risk ? `Risk score ${score} of 100` : 'No risk score yet'}>
-        <span className="risk-marker" style={{ left: `${score ?? 0}%` }} />
+      <div className="risk-bar" role="img" aria-label={`Risk score ${score} of 100`}>
+        <span className="risk-marker" style={{ left: `${score}%` }} />
       </div>
     </div>
   );
 }
 
-const CHECKLIST = ['Review Document', 'KYC', 'AML Screening', 'Risk Assessment'];
 
 /**
  * The two cards at the top of a KYC page (Figma "Overall"): risk + completion checklist,
- * and sanction screening. `party` undefined = the entity itself.
+ * and sanction screening. The risk bar appears and Risk Assessment is ticked only once the
+ * AML provider has returned the score; each checklist step is ticked when it is done.
  */
-export function OverviewCards({ party, risk, screenNote }: { party?: Party; risk?: Risk; screenNote?: string }) {
+export function OverviewCards({ id = ENTITY_ID }: { id?: string }) {
   const { token } = theme.useToken();
+  const k = useKyb();
+  const party = partyOf(id);
   const individual = party?.type === 'Individual';
-  const ran = screened(party);
+  const aml = k.cases[id].aml;
+  const risk = k.riskFor(id);
+  const done = k.checklistOf(id);
   const kind = individual ? 'individual' : 'entity';
   const items = [
     ...(individual ? [{ t: 'PEP screening', ok: true }] : []),
@@ -59,16 +73,22 @@ export function OverviewCards({ party, risk, screenNote }: { party?: Party; risk
         </Flex>
         <Divider style={{ margin: '24px 0 20px' }} />
         <Typography.Title level={5} style={{ margin: '0 0 12px' }}>Completion checklist</Typography.Title>
-        <Flex wrap gap="8px 24px" style={{ color: token.colorPrimary }}>
-          {CHECKLIST.map((t) => <span key={t}><CheckSquareOutlined /> {t}</span>)}
+        <Flex wrap gap="8px 24px" role="list" aria-label="Completion checklist">
+          {Object.entries(done).map(([t, ok]) => (
+            <span key={t} role="listitem" className={`check-item${ok ? ' is-done' : ''}`} style={{ color: ok ? token.colorPrimary : token.colorTextDescription }}>
+              {ok ? <CheckSquareOutlined /> : <BorderOutlined />} {t}<span className="sr-only">{ok ? ' (done)' : ' (not done)'}</span>
+            </span>
+          ))}
         </Flex>
       </Card>
       <Card variant="borderless" styles={{ body: { padding: 16 } }}>
         <Typography.Title level={5} style={{ margin: '0 0 12px' }}>Sanction screening</Typography.Title>
-        <Typography.Paragraph type="secondary" style={{ marginBottom: ran ? 16 : 0 }}>
-          {ran ? (party ? `AML screening has been run for this ${kind}` : screenNote) : `No screening has been run for this ${kind} yet`}
+        <Typography.Paragraph type="secondary" style={{ marginBottom: aml === 'done' ? 16 : 0 }}>
+          {aml === 'done' && `AML screening has been run for this ${kind}`}
+          {aml === 'running' && <Flex gap={8} align="center"><Spin size="small" />AML screening is running. Results and the risk score will appear here.</Flex>}
+          {aml === 'none' && `No screening has been run for this ${kind} yet`}
         </Typography.Paragraph>
-        {ran && (
+        {aml === 'done' && (
           <Flex vertical gap={8}>
             {items.map((i) => (
               <Flex key={i.t} align="center" gap={12} className="screen-row">

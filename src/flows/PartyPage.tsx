@@ -8,28 +8,44 @@ import { ENTITY_ID, partyOf, type Party } from '../data/parties';
 
 type TableProps = Parameters<typeof DocumentTable>[0];
 
-/** eKYC of an individual: when it ran and what came back; Resend sends the link again. */
+/**
+ * eKYC of an individual: Not Started → Submission Pending (link sent) → In Progress
+ * (link opened) → Completed (Didit returned the result). Send / Resend sends the link.
+ */
 function EkycCard({ p }: { p: Party }) {
   const { token } = theme.useToken();
   const k = useKyb();
-  const ran = p.kyc === 'done' || p.kyc === 'progress';
+  const e = k.cases[p.id].ekyc;
+  const done = e === 'done';
   const at = 'Jun 23, 2026, 2:01:27 PM';
   const pass = (t: string) => <Tag variant="outlined" color="success" icon={<CheckCircleOutlined />}>{t}</Tag>;
-  const resend = (
+  const send = () => {
+    if (e === 'progress') return k.toast('eKYC link resent', `The eKYC link was emailed to ${p.email} again. ${p.name} has already started.`);
+    k.requestEkyc([p.id]);
+    k.toast(e === 'pend' ? 'eKYC link resent' : 'eKYC link sent', `The eKYC link was emailed to ${p.email}.`);
+  };
+  const button = !done && (
     <Tooltip title={p.email ? undefined : `Add an email address for ${p.name} to send the eKYC link`}>
-      <Button color="primary" variant="filled" icon={<LinkOutlined />} disabled={!p.email}
-        onClick={() => k.toast('eKYC link resent', `The eKYC link was emailed to ${p.email}.`)}>
-        {ran || p.kyc === 'pend' ? 'Resend' : 'Send eKYC link'}
+      <Button color="primary" variant="filled" icon={<LinkOutlined />} disabled={!p.email} onClick={send}>
+        {e === 'notStarted' ? 'Send eKYC link' : 'Resend'}
       </Button>
     </Tooltip>
   );
+  const text = {
+    notStarted: p.email ? `No eKYC yet. Send the link to ${p.email} to start.` : `No eKYC yet. ${p.name} has no email address, so the eKYC link can’t be sent.`,
+    pend: `The eKYC link was sent to ${p.email}. Waiting for ${p.name} to open it.`,
+    progress: `${p.name} opened the link and is doing eKYC. Results appear here once Didit returns them.`,
+  };
   return (
     <Card variant="borderless" styles={{ body: { padding: 16 } }}>
-      <Flex justify="space-between" align="center" style={{ marginBottom: 16 }}>
-        <Typography.Title level={5} style={{ margin: 0 }}>eKYC</Typography.Title>
-        {resend}
+      <Flex justify="space-between" align="center" style={{ marginBottom: 16 }} gap={12}>
+        <Flex align="center" gap={12}>
+          <Typography.Title level={5} style={{ margin: 0 }}>eKYC</Typography.Title>
+          <KycTag s={e} />
+        </Flex>
+        {button}
       </Flex>
-      {ran ? (
+      {done ? (
         <Descriptions
           className="ekyc"
           column={{ xs: 1, md: 2 }}
@@ -37,20 +53,16 @@ function EkycCard({ p }: { p: Party }) {
           size="small"
           items={[
             { key: 'c', label: 'Created at', children: at },
-            { key: 'l', label: 'Liveness check result & liveness video', children: p.kyc === 'done' ? <Flex gap={8} align="center">{pass('Passed')}<Typography.Link>Watch video</Typography.Link></Flex> : '-' },
+            { key: 'l', label: 'Liveness check result & liveness video', children: <Flex gap={8} align="center">{pass('Passed')}<Typography.Link>Watch video</Typography.Link></Flex> },
             { key: 'd', label: 'Device & IP address', children: 'iPhone 15 · Safari · 116.88.42.10' },
-            { key: 'f', label: 'Face match result', children: p.kyc === 'done' ? pass('98% match') : '-' },
-            { key: 't', label: 'KYC time', children: p.kyc === 'done' ? 'Jun 23, 2026, 2:09:03 PM' : '-' },
-            { key: 's', label: 'KYC status', children: <KycTag s={p.kyc} /> },
-            { key: 'i', label: 'ID verification result', children: p.kyc === 'done' ? pass('ID authentic') : <Typography.Text type="secondary">Waiting for the ID photo</Typography.Text> },
+            { key: 'f', label: 'Face match result', children: pass('98% match') },
+            { key: 't', label: 'KYC time', children: 'Jun 23, 2026, 2:09:03 PM' },
+            { key: 'p', label: 'Provider', children: 'Didit' },
+            { key: 'i', label: 'ID verification result', children: pass('ID authentic') },
           ]}
         />
       ) : (
-        <Typography.Text type="secondary" style={{ color: token.colorTextDescription }}>
-          {p.email
-            ? `The eKYC link was sent to ${p.email}. Results appear here once ${p.name} completes it.`
-            : `No eKYC yet. ${p.name} has no email address, so the eKYC link can’t be sent.`}
-        </Typography.Text>
+        <Typography.Text style={{ color: token.colorTextDescription }}>{text[e]}</Typography.Text>
       )}
     </Card>
   );
@@ -73,7 +85,7 @@ export function PartyPage({ table, onRequest }: { table: TableProps; onRequest: 
   return (
     <Flex vertical gap={20}>
       <Breadcrumb items={crumbs} />
-      <OverviewCards party={p} risk={p.risk} />
+      <OverviewCards id={p.id} />
       {p.type === 'Individual' ? (
         <>
           <EkycCard p={p} />

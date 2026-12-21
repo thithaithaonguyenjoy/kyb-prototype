@@ -1,3 +1,5 @@
+import { rel } from './dates';
+
 /**
  * Sample data and domain model.
  * A document type is a drawer on a shelf: every submitted document is a version
@@ -106,12 +108,12 @@ const V = (n: number, by: string, on: string, dl: string, ro: string, rvo: strin
 
 export const rows0 = (): Row[] => [
   { id: 'acra', s: 'none', by: '-', on: '-', dl: '-', ro: '-', rb: '-', rvb: '-', rvo: '-', v: [] },
-  { id: 'coi', s: 'pend', by: '-', on: '-', dl: '28/04/2026', ro: '14/04/2026', rb: 'Vicky', rvb: '-', rvo: '-', v: [V(2, 'Client', '11/04/2026', '12/04/2026', '02/04/2026', '13/04/2026'), V(1, 'Client', '03/04/2026', '05/04/2026', '28/03/2026', '04/04/2026')] },
-  { id: 'rom', s: 'delay', by: '-', on: '-', dl: '21/04/2026', ro: '07/04/2026', rb: 'Vicky', rvb: '-', rvo: '-', v: [V(1, 'huy.nguyen@hiddengem.com', '02/04/2026', '05/04/2026', '25/03/2026', '06/04/2026')] },
-  { id: 'rod', s: 'rev', by: 'Client', on: '25/04/2026', dl: '28/04/2026', ro: '14/04/2026', rb: 'Vicky', rvb: '-', rvo: '-', v: [] },
-  { id: 'poa', s: 'rev', by: 'Client', on: '24/04/2026', dl: '28/04/2026', ro: '14/04/2026', rb: 'Vicky', rvb: '-', rvo: '-', v: [V(3, 'Client', '12/04/2026', '14/04/2026', '08/04/2026', '13/04/2026'), V(2, 'user@abc.com', '06/04/2026', '07/04/2026', '01/04/2026', '07/04/2026'), V(1, 'Client', '30/03/2026', '31/03/2026', '24/03/2026', '31/03/2026')] },
-  { id: 'bank', s: 'rej', by: 'huy.nguyen@hiddengem.com', on: '20/04/2026', dl: '28/04/2026', ro: '14/04/2026', rb: 'Vicky', rvb: 'Vicky', rvo: '21/04/2026', why: WHY[0], v: [V(1, 'huy.nguyen@hiddengem.com', '09/04/2026', '10/04/2026', '03/04/2026', '10/04/2026')] },
-  { id: 'moa', s: 'ok', by: 'Client', on: '18/04/2026', dl: '28/04/2026', ro: '10/04/2026', rb: 'Vicky', rvb: 'Vicky', rvo: '19/04/2026', v: [V(1, 'Client', '08/04/2026', '09/04/2026', '02/04/2026', '09/04/2026')] },
+  { id: 'coi', s: 'pend', by: '-', on: '-', dl: rel(7), ro: rel(-7), rb: 'Vicky', rvb: '-', rvo: '-', v: [V(2, 'Client', '11/04/2026', '12/04/2026', '02/04/2026', '13/04/2026'), V(1, 'Client', '03/04/2026', '05/04/2026', '28/03/2026', '04/04/2026')] },
+  { id: 'rom', s: 'pend', by: '-', on: '-', dl: rel(-3), ro: rel(-17), rb: 'Vicky', rvb: '-', rvo: '-', v: [V(1, 'huy.nguyen@hiddengem.com', '02/04/2026', '05/04/2026', '25/03/2026', '06/04/2026')] },
+  { id: 'rod', s: 'rev', by: 'Client', on: rel(-2), dl: rel(5), ro: rel(-9), rb: 'Vicky', rvb: '-', rvo: '-', v: [] },
+  { id: 'poa', s: 'rev', by: 'Client', on: rel(-3), dl: rel(5), ro: rel(-9), rb: 'Vicky', rvb: '-', rvo: '-', v: [V(3, 'Client', '12/04/2026', '14/04/2026', '08/04/2026', '13/04/2026'), V(2, 'user@abc.com', '06/04/2026', '07/04/2026', '01/04/2026', '07/04/2026'), V(1, 'Client', '30/03/2026', '31/03/2026', '24/03/2026', '31/03/2026')] },
+  { id: 'bank', s: 'rej', by: 'huy.nguyen@hiddengem.com', on: rel(-6), dl: rel(5), ro: rel(-9), rb: 'Vicky', rvb: 'Vicky', rvo: rel(-5), why: WHY[0], v: [V(1, 'huy.nguyen@hiddengem.com', '09/04/2026', '10/04/2026', '03/04/2026', '10/04/2026')] },
+  { id: 'moa', s: 'ok', by: 'Client', on: rel(-8), dl: rel(5), ro: rel(-12), rb: 'Vicky', rvb: 'Vicky', rvo: rel(-7), v: [V(1, 'Client', '08/04/2026', '09/04/2026', '02/04/2026', '09/04/2026')] },
 ];
 
 /** The latest document has been submitted (so there is something to review). */

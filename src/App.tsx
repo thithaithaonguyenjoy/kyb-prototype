@@ -9,6 +9,7 @@ import { DocumentTable } from './flows/DocumentTable';
 import { CasesTable } from './flows/CasesTable';
 import { PartyPage } from './flows/PartyPage';
 import { OverviewCards } from './components/OverviewCards';
+import { SimulateMenu } from './components/SimulateMenu';
 import { ENTITY_ID } from './data/parties';
 import { RequestDrawer } from './flows/RequestDrawer';
 import { ManageDrawer } from './flows/ManageDrawer';
@@ -36,8 +37,8 @@ export default function App() {
     <>
       <div className="strip">
         <b>Aptvise KYB · Entity documents</b>
-        <span>Interactive prototype with sample data. Try the Cases and Documents tabs; open a related party to see its own KYC page.</span>
-        <Button ghost size="middle" className="strip-reset" onClick={k.reset}>Reset prototype</Button>
+        <span>Interactive prototype with sample data. Use “Simulate” to play the client, Didit and the AML provider.</span>
+        <span className="strip-actions"><SimulateMenu /><Button ghost size="middle" onClick={k.reset}>Reset prototype</Button></span>
       </div>
       <Layout style={{ minHeight: 'calc(100vh - 41px)' }}>
         <Layout.Sider width={72} theme="light" className="side">
@@ -74,7 +75,7 @@ export default function App() {
             {k.party === ENTITY_ID ? (
               <Flex vertical gap={16}>
                 <Typography.Title level={4} style={{ margin: 0 }}>Overall</Typography.Title>
-                <OverviewCards risk="low" screenNote={k.screenNote} />
+                <OverviewCards />
                 <Tabs
                   activeKey={k.view.tab}
                   onChange={(t) => k.go({ tab: t as 'cases' | 'docs' })}

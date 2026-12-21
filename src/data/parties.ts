@@ -1,9 +1,12 @@
 /**
- * Related parties of the entity (Cases tab) and their own KYC cases.
- * Sample data follows Figma frames "02 · Cases (KYB)", "03 · KYC — Individual"
- * and "04 · KYC — Corporate shareholder" on page Prototype v2.
+ * Related parties of the entity (Cases tab), their case state and their own documents.
+ * People and companies follow Figma frames "02 · Cases (KYB)", "03 · KYC — Individual"
+ * and "04 · KYC — Corporate shareholder". Statuses are not stored here: they are derived
+ * in logic.ts from the documents and the case state below.
  */
 import type { Row, Status } from './model';
+import type { CaseState } from './logic';
+import { rel } from './dates';
 
 export type KycStatus = 'notStarted' | 'pend' | 'delay' | 'progress' | 'done';
 export type Risk = 'low' | 'medium' | 'high';
@@ -25,62 +28,74 @@ export interface Party {
   type: PartyType;
   country: { flag: string; name: string };
   position: string;
-  /** undefined: no email yet. The design then shows the request status in the Email cell. */
   email?: string;
-  /** shown in the Email cell when there is no email (Figma: Submission Pending / Delayed) */
-  emailNote?: 'pend' | 'delay';
-  kyc: KycStatus;
-  risk?: Risk;
-  updatedBy: string;
-  updatedOn: string;
-  requestedBy: string;
-  requestedOn: string;
   /** corporate shareholder this party belongs to; undefined = the entity itself */
   parent?: string;
   uen?: string;
+  /** what the AML provider will return for this party */
+  riskIfScreened: Risk;
 }
 
 const SG = { flag: '🇸🇬', name: 'Singapore' };
 const HK = { flag: '🇭🇰', name: 'Hong Kong' };
-const V = { updatedBy: 'Vicky', updatedOn: '28/04/2026', requestedBy: 'Vicky', requestedOn: '28/04/2026' };
-const none = { updatedBy: '-', updatedOn: '-', requestedBy: '-', requestedOn: '-' };
 
 export const PARTIES: Party[] = [
-  { id: 'elvira', name: 'Elvira Rohan', type: 'Individual', country: SG, position: 'Director', emailNote: 'pend', kyc: 'notStarted', ...none },
-  { id: 'ira', name: 'Ira Grant', type: 'Individual', country: SG, position: 'Director', email: 'IraGrant@hiddengem.com', kyc: 'pend', ...V },
-  { id: 'zachary', name: 'Zachary Lubowitz', type: 'Individual', country: SG, position: 'Director', email: 'ZacharyLubowitz@hiddengem.com', kyc: 'done', risk: 'low', ...V },
-  { id: 'nick', name: 'Nick Williamson', type: 'Individual', country: HK, position: 'Director', email: 'NickWilliamson@hiddengem.com', kyc: 'progress', ...V },
-  { id: 'mack', name: 'Mack Zboncak', type: 'Individual', country: HK, position: 'Shareholder', email: 'MackZboncak@hiddengem.com', kyc: 'notStarted', ...V },
-  { id: 'moses', name: 'Moses Macejkovic', type: 'Individual', country: HK, position: 'Shareholder', emailNote: 'delay', kyc: 'notStarted', ...V },
-  { id: 'conroy', name: 'Conroy LLC', type: 'Corporate', country: SG, position: 'Shareholder', uen: '201912345K', kyc: 'done', risk: 'medium', ...V },
-  { id: 'gmk', name: 'Gorczany, Mertz and Kessler', type: 'Corporate', country: SG, position: 'Shareholder', uen: '199804567M', kyc: 'notStarted', ...V },
+  { id: 'elvira', name: 'Elvira Rohan', type: 'Individual', country: SG, position: 'Director', riskIfScreened: 'low' },
+  { id: 'ira', name: 'Ira Grant', type: 'Individual', country: SG, position: 'Director', email: 'IraGrant@hiddengem.com', riskIfScreened: 'low' },
+  { id: 'zachary', name: 'Zachary Lubowitz', type: 'Individual', country: SG, position: 'Director', email: 'ZacharyLubowitz@hiddengem.com', riskIfScreened: 'low' },
+  { id: 'nick', name: 'Nick Williamson', type: 'Individual', country: HK, position: 'Director', email: 'NickWilliamson@hiddengem.com', riskIfScreened: 'medium' },
+  { id: 'mack', name: 'Mack Zboncak', type: 'Individual', country: HK, position: 'Shareholder', email: 'MackZboncak@hiddengem.com', riskIfScreened: 'low' },
+  { id: 'moses', name: 'Moses Macejkovic', type: 'Individual', country: HK, position: 'Shareholder', riskIfScreened: 'high' },
+  { id: 'conroy', name: 'Conroy LLC', type: 'Corporate', country: SG, position: 'Shareholder', uen: '201912345K', riskIfScreened: 'medium' },
+  { id: 'gmk', name: 'Gorczany, Mertz and Kessler', type: 'Corporate', country: SG, position: 'Shareholder', uen: '199804567M', riskIfScreened: 'low' },
   // related parties of Conroy LLC
-  { id: 'jon', name: 'Jon Homenick', type: 'Individual', country: SG, position: 'UBO', emailNote: 'pend', kyc: 'notStarted', parent: 'conroy', ...none },
-  { id: 'regina', name: 'Regina Cassin', type: 'Individual', country: SG, position: 'Representative', email: 'ReginaCassin@conroy.com', kyc: 'pend', parent: 'conroy', ...V },
-  { id: 'may', name: 'May Champlin', type: 'Individual', country: SG, position: 'UBO', email: 'MayChamplin@conroy.com', kyc: 'done', risk: 'low', parent: 'conroy', ...V },
+  { id: 'jon', name: 'Jon Homenick', type: 'Individual', country: SG, position: 'UBO', parent: 'conroy', riskIfScreened: 'low' },
+  { id: 'regina', name: 'Regina Cassin', type: 'Individual', country: SG, position: 'Representative', email: 'ReginaCassin@conroy.com', parent: 'conroy', riskIfScreened: 'low' },
+  { id: 'may', name: 'May Champlin', type: 'Individual', country: SG, position: 'UBO', email: 'MayChamplin@conroy.com', parent: 'conroy', riskIfScreened: 'low' },
 ];
 
 export const ENTITY_ID = 'entity';
 export const partyOf = (id: string) => PARTIES.find((p) => p.id === id);
 export const childrenOf = (id: string) => PARTIES.filter((p) => (id === ENTITY_ID ? !p.parent : p.parent === id));
 
-/** Has the party been screened (AML) yet? */
-export const screened = (p?: Party) => !p || p.kyc === 'done' || p.kyc === 'progress';
+// ------------------------------------------------------------------ case state at the start
+const V = () => ({ updatedBy: 'Vicky', updatedOn: rel(-6), requestedBy: 'Vicky', requestedOn: rel(-14) });
+const none = { updatedBy: '-', updatedOn: '-', requestedBy: '-', requestedOn: '-' };
+const C = (ekyc: CaseState['ekyc'], aml: CaseState['aml'], risk?: Risk, meta = V()): CaseState => ({ ekyc, aml, risk, ...meta });
 
+export const cases0 = (): Record<string, CaseState> => ({
+  [ENTITY_ID]: C('notStarted', 'done', 'low'),
+  elvira: C('notStarted', 'none', undefined, { ...none, requestedBy: 'Vicky', requestedOn: rel(-14) }),
+  ira: C('pend', 'none'),
+  zachary: C('done', 'done', 'low'),
+  nick: C('progress', 'none'),
+  mack: C('notStarted', 'none'),
+  moses: C('notStarted', 'none'),
+  conroy: C('notStarted', 'done', 'medium'),
+  gmk: C('notStarted', 'none'),
+  jon: C('notStarted', 'none', undefined, { ...none, requestedBy: 'Vicky', requestedOn: rel(-14) }),
+  regina: C('pend', 'none'),
+  may: C('done', 'done', 'low'),
+});
+
+// ------------------------------------------------------------------ documents at the start
+/** One requirement. Pending ones are due in a week, delayed ones were due 3 days ago. */
 const D = (id: string, s: Status, extra: Partial<Row> = {}): Row => {
   const sub = s === 'rev' || s === 'rej' || s === 'ok';
+  const reviewed = s === 'rej' || s === 'ok';
   return {
     id, s, v: [],
-    by: sub ? 'Client' : '-', on: sub ? '24/04/2026' : '-',
-    dl: s === 'none' ? '-' : '28/04/2026', ro: s === 'none' ? '-' : '14/04/2026', rb: s === 'none' ? '-' : 'Vicky',
-    rvb: s === 'rej' || s === 'ok' ? 'Vicky' : '-', rvo: s === 'rej' || s === 'ok' ? '25/04/2026' : '-',
+    by: sub ? 'Client' : '-', on: sub ? rel(-5) : '-',
+    dl: s === 'none' ? '-' : s === 'delay' ? rel(-3) : rel(7),
+    ro: s === 'none' ? '-' : rel(-14), rb: s === 'none' ? '-' : 'Vicky',
+    rvb: reviewed ? 'Vicky' : '-', rvo: reviewed ? rel(-4) : '-',
     ...extra,
   };
 };
 
 /** Document requirements of each related party (the entity's own are rows0 in model.ts). */
 export const partyRows0 = (): Record<string, Row[]> => ({
-  elvira: [D('pid', 'none'), D('pora', 'none'), D('cv', 'none')],
+  elvira: [D('pid', 'pend'), D('pora', 'pend'), D('cv', 'pend')],
   ira: [D('pid', 'pend'), D('pora', 'pend'), D('cv', 'rev')],
   zachary: [D('pid', 'ok'), D('pora', 'ok'), D('cv', 'ok'), D('sow', 'ok')],
   nick: [D('pid', 'rev'), D('pora', 'rej', { why: 'The utility bill is older than 3 months. Please upload one issued in the last 3 months.' }), D('cv', 'delay'), D('sow', 'pend')],
