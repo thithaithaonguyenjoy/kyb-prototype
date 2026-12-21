@@ -78,7 +78,7 @@ export function ManageDrawer({ open, onClose, onEdit, docTypeOpen }: {
         closable={{ placement: 'end' }}
         onClose={() => close()}
         keyboard={!docTypeOpen}
-        title={<><div>Manage Document Types</div><Typography.Text type="secondary" style={{ fontWeight: 400 }}>Athr Corporate Services PTE. LTD.</Typography.Text></>}
+        title={<><div>Manage Document Types</div><Typography.Text type="secondary" style={{ fontWeight: 400 }}>{k.partyInfo?.name ?? 'Athr Corporate Services PTE. LTD.'}</Typography.Text></>}
         footer={<Flex justify="flex-end" gap={8}><Button onClick={() => close()}>Cancel</Button><Button type="primary" disabled={!dirty} onClick={save}>Update</Button></Flex>}
       >
         <section aria-labelledby="mDT">
