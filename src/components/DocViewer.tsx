@@ -38,7 +38,7 @@ export const DocViewer = forwardRef<HTMLDivElement, {
           <div>
             <File size={40} style={{ color: '#9ca3af', marginBottom: 8 }} />
             <b style={{ display: 'block', color: '#fff' }}>{prev ? 'Waiting for a new submission' : 'No file submitted yet'}</b>
-            {prev ? `Version ${prev.n} was ${prev.s === 'ok' ? 'verified' : 'rejected'}. The client hasn’t uploaded a new version yet.` : 'The client hasn’t uploaded this document.'}
+            {prev ? `Version ${prev.n} ${prev.s === 'ok' ? 'was verified' : prev.s === 'rev' ? 'is waiting for review' : 'was rejected'}. The client hasn’t uploaded a new version yet.` : 'The client hasn’t uploaded this document.'}
             {prev && <div style={{ marginTop: 12 }}><Button onClick={() => onAction('last', 0)}>View version {prev.n}</Button></div>}
           </div>
         </div>

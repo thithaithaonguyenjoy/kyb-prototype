@@ -22,6 +22,7 @@ export const DOC_LABEL: Record<Status, string> = {
 };
 export function docStatus(rows: Row[]): Status {
   const s = new Set(rows.map((r) => r.s).filter((x) => x !== 'none'));
+  if (rows.some((r) => r.v.some((v) => v.s === 'rev'))) s.add('rev'); // an older version still waiting for review
   if (!s.size) return 'none';
   // what the case is waiting for, most urgent first
   for (const x of ['delay', 'rej', 'pend', 'rev'] as const) if (s.has(x)) return x;
@@ -89,7 +90,7 @@ export function checklist(c: Ctx, id: string, party?: Party) {
   const rows = rowsOf(c, id);
   const kids = PARTIES.filter((p) => (party ? p.parent === id : !p.parent));
   return {
-    'Review Document': rows.length > 0 && rows.every((r) => r.s === 'ok'),
+    'Review Document': rows.length > 0 && rows.every((r) => r.s === 'ok' && !r.v.some((v) => v.s === 'rev')),
     KYC: party?.type === 'Individual'
       ? c.cases[id].ekyc === 'done'
       : kids.length > 0 && kids.every((p) => kycStatus(c, p) === 'done'),
@@ -130,7 +131,8 @@ export const matchCaseFilters = (f: CaseFilters) =>
  * - Each file needs a document type of this party. Verified types are locked (as in the table), and one type takes one file.
  * - Upload is enabled once there is at least one accepted file and every accepted file has a type.
  * - Uploading makes the file the latest version of its type, waiting for review (Pending Review, submitted by You).
- *   An earlier submission stays in the drawer as an older version.
+ *   An earlier submission stays in the drawer as an older version with its own status: one that was never
+ *   reviewed stays Pending Review and is still in the review queue (reviewQueue).
  */
 export const UPLOAD_EXT = ['pdf', 'png', 'jpg', 'jpeg'];
 export const UPLOAD_MAX = 10 * 1024 * 1024;
@@ -146,14 +148,30 @@ export const uploadReady = (items: UploadItem[]) => {
   const ok = items.filter((i) => !uploadProblem(i));
   return ok.length > 0 && ok.every((i) => !!i.type);
 };
-export const REPLACED = 'Replaced by a newer version before it was reviewed.';
 export function applyUpload(rows: Row[], typeIds: string[], on: string): Row[] {
   return rows.map((r) => {
     if (!typeIds.includes(r.id) || !canUploadTo(r)) return r;
     const v = [...r.v];
     if (r.s === 'rev' || r.s === 'rej')
-      v.unshift({ n: v.length + 1, s: 'rej', by: r.by, on: r.on, dl: r.dl, ro: r.ro, rb: r.rb,
-        rvb: r.s === 'rej' ? r.rvb : '-', rvo: r.s === 'rej' ? r.rvo : '-', why: r.s === 'rej' ? r.why : REPLACED });
+      v.unshift({ n: v.length + 1, s: r.s, by: r.by, on: r.on, dl: r.dl, ro: r.ro, rb: r.rb, rvb: r.rvb, rvo: r.rvo, why: r.why });
     return { ...r, v, s: 'rev', by: 'You', on, rvb: '-', rvo: '-', why: undefined };
   });
 }
+
+// ------------------------------------------------------------------ review queue
+/**
+ * What Review Document can show, in table order; within a document type the newest version first.
+ * Every submitted document is reviewed on its own status, older versions included: a version that was
+ * never reviewed (because a newer one arrived) stays Pending Review and waits in the queue like the rest.
+ */
+export interface DocRef { id: string; vi?: number }
+export const refKey = (d: DocRef) => `${d.id}:${d.vi ?? 'latest'}`;
+export const subOf = (rows: Row[], d: DocRef) => {
+  const r = rows.find((x) => x.id === d.id);
+  return r && (d.vi === undefined ? r : r.v[d.vi]);
+};
+export const reviewable = (rows: Row[]): DocRef[] => rows.flatMap((r) => [
+  ...(r.by && r.by !== '-' ? [{ id: r.id }] : []),
+  ...r.v.flatMap((v, vi) => (v.s === 'rev' ? [{ id: r.id, vi }] : [])),
+]);
+export const reviewQueue = (rows: Row[]) => reviewable(rows).filter((d) => subOf(rows, d)?.s === 'rev');
