@@ -81,7 +81,11 @@ export function DocumentTable({ onReview, onReason, onManage, onRequest }: {
       },
     },
     { title: 'Status', key: 's', width: 170, render: (_, rec) => <StatusTag s={rec.x.s} onOpenReason={() => onReason(rec.row.id, rec.vi)} /> },
-    { title: 'Submitted By', key: 'by', render: (_, r) => dash(r.x.by) },
+    {
+      // long emails are cut with an ellipsis; the tooltip shows the full address
+      title: 'Submitted By', key: 'by', width: 200, ellipsis: { showTitle: false },
+      render: (_, r) => (r.x.by && r.x.by !== '-' ? <Tooltip title={r.x.by} placement="topLeft"><span>{r.x.by}</span></Tooltip> : '-'),
+    },
     { title: 'Submitted On', key: 'on', render: (_, r) => dash(r.x.on) },
     { title: 'Deadline', key: 'dl', render: (_, r) => dash(r.x.dl) },
     { title: 'Requested On', key: 'ro', render: (_, r) => dash(r.x.ro) },
