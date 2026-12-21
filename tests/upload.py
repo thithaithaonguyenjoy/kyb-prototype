@@ -45,6 +45,19 @@ with sync_playwright() as p:
     t=row('Register of directors').inner_text()
     check('directors -> Pending Review by You', 'Pending Review' in t and 'You' in t)
     pg.screenshot(path=S+'31-uploaded.png')
+    # the replaced, never-reviewed file keeps its status and waits in the review queue
+    pg.get_by_role('button',name='Show 2 versions of Register of directors').click(); pg.wait_for_timeout(300)
+    pr=lambda: pg.locator('.doc-table tr.ver-row').filter(has_text='Pending Review').count()
+    check('old unreviewed version stays Pending Review (bank 1 + directors 2): %d'%pr(), pr()==3)
+    row('Register of directors').locator('.cell-link').first.click(); pg.wait_for_timeout(800)
+    m=pg.locator('.ant-modal:visible').first
+    check('queue counts the old version: '+m.inner_text()[-80:], 'waiting for review' in m.inner_text())
+    m.get_by_role('button',name='Verify').click(); pg.wait_for_timeout(2600)
+    check('moves on to the old version: '+m.inner_text()[:80], 'Register of directors · Version 1' in m.inner_text())
+    check('old version can be decided', m.get_by_role('button',name='Verify').count()==1)
+    m.get_by_role('button',name='Verify').click(); pg.wait_for_timeout(2600)
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(500)
+    check('both directors versions verified: %d'%pr(), pr()==1 and 'Verified' in row('Register of directors').inner_text())
     # tick a row, then upload: the ticked type is filled in
     pg.get_by_label('Select ACRA Business Profile').check(); pg.wait_for_timeout(100)
     pg.get_by_role('button',name='Upload Documents').click(); pg.wait_for_timeout(500)
