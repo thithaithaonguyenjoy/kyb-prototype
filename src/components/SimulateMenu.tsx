@@ -1,5 +1,5 @@
 import { Button, Dropdown, type MenuProps } from 'antd';
-import { DownOutlined, ExperimentOutlined } from '@ant-design/icons';
+import { ChevronDown, FlaskConical } from 'lucide-react';
 import { useKyb, nameOf } from '../state';
 
 /**
@@ -40,7 +40,7 @@ export function SimulateMenu() {
   ];
   return (
     <Dropdown menu={{ items }} trigger={['click']} placement="bottomRight">
-      <Button ghost icon={<ExperimentOutlined />}>Simulate <DownOutlined style={{ fontSize: 10 }} /></Button>
+      <Button ghost icon={<FlaskConical size={16} />}>Simulate <ChevronDown size={12} /></Button>
     </Dropdown>
   );
 }

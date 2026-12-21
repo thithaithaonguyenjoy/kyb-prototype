@@ -4,7 +4,7 @@ import { STATUS_LABEL, type Status } from '../data/model';
 const COLOR: Record<Status, string | undefined> = {
   none: undefined,
   pend: 'purple',
-  delay: 'gold',
+  delay: 'warning', // Sublib "[Status] Doc submission": colorWarning text, colorWarningBg, colorWarningBorder
   rev: 'processing', // colorInfo text, colorInfoBg fill, colorInfoBorder stroke (Figma Tag)
   rej: 'error',
   ok: 'success',

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button, Checkbox, Flex, Form, Input, Modal, Switch } from 'antd';
-import { ExclamationCircleOutlined } from '@ant-design/icons';
+import { CircleAlert } from 'lucide-react';
 import { COUNT } from '../components/count';
 import { useKyb } from '../state';
 import { CalmSelect } from '../components/CalmSelect';
@@ -113,7 +113,7 @@ export function DocTypeModal({ state, onClose }: { state: DocTypeModalState | nu
         transitionName="calm-modal-fade"
         width={448}
         closable={false}
-        title={<Flex gap={12} align="center"><ExclamationCircleOutlined style={{ color: '#faad14', fontSize: 22 }} />Update Document Type</Flex>}
+        title={<Flex gap={12} align="center"><CircleAlert size={22} style={{ color: '#faad14' }} />Update Document Type</Flex>}
         onCancel={() => setWarn(false)}
         footer={<Flex justify="flex-end" gap={8}><Button onClick={() => setWarn(false)}>Cancel</Button><Button type="primary" onClick={applyUpdate}>Update</Button></Flex>}
       >

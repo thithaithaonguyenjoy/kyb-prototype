@@ -29,6 +29,8 @@ export interface Party {
   country: { flag: string; name: string };
   position: string;
   email?: string;
+  /** no email yet: the email has been asked for (Sublib "[Status] Email collect") */
+  emailCollect?: 'pend' | 'delay';
   /** corporate shareholder this party belongs to; undefined = the entity itself */
   parent?: string;
   uen?: string;
@@ -40,16 +42,16 @@ const SG = { flag: '🇸🇬', name: 'Singapore' };
 const HK = { flag: '🇭🇰', name: 'Hong Kong' };
 
 export const PARTIES: Party[] = [
-  { id: 'elvira', name: 'Elvira Rohan', type: 'Individual', country: SG, position: 'Director', riskIfScreened: 'low' },
+  { id: 'elvira', name: 'Elvira Rohan', type: 'Individual', country: SG, position: 'Director', emailCollect: 'pend', riskIfScreened: 'low' },
   { id: 'ira', name: 'Ira Grant', type: 'Individual', country: SG, position: 'Director', email: 'IraGrant@hiddengem.com', riskIfScreened: 'low' },
   { id: 'zachary', name: 'Zachary Lubowitz', type: 'Individual', country: SG, position: 'Director', email: 'ZacharyLubowitz@hiddengem.com', riskIfScreened: 'low' },
   { id: 'nick', name: 'Nick Williamson', type: 'Individual', country: HK, position: 'Director', email: 'NickWilliamson@hiddengem.com', riskIfScreened: 'medium' },
   { id: 'mack', name: 'Mack Zboncak', type: 'Individual', country: HK, position: 'Shareholder', email: 'MackZboncak@hiddengem.com', riskIfScreened: 'low' },
-  { id: 'moses', name: 'Moses Macejkovic', type: 'Individual', country: HK, position: 'Shareholder', riskIfScreened: 'high' },
+  { id: 'moses', name: 'Moses Macejkovic', type: 'Individual', country: HK, position: 'Shareholder', emailCollect: 'delay', riskIfScreened: 'high' },
   { id: 'conroy', name: 'Conroy LLC', type: 'Corporate', country: SG, position: 'Shareholder', uen: '201912345K', riskIfScreened: 'medium' },
   { id: 'gmk', name: 'Gorczany, Mertz and Kessler', type: 'Corporate', country: SG, position: 'Shareholder', uen: '199804567M', riskIfScreened: 'low' },
   // related parties of Conroy LLC
-  { id: 'jon', name: 'Jon Homenick', type: 'Individual', country: SG, position: 'UBO', parent: 'conroy', riskIfScreened: 'low' },
+  { id: 'jon', name: 'Jon Homenick', type: 'Individual', country: SG, position: 'UBO', emailCollect: 'pend', parent: 'conroy', riskIfScreened: 'low' },
   { id: 'regina', name: 'Regina Cassin', type: 'Individual', country: SG, position: 'Representative', email: 'ReginaCassin@conroy.com', parent: 'conroy', riskIfScreened: 'low' },
   { id: 'may', name: 'May Champlin', type: 'Individual', country: SG, position: 'UBO', email: 'MayChamplin@conroy.com', parent: 'conroy', riskIfScreened: 'low' },
 ];

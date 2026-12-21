@@ -1,9 +1,6 @@
 import { forwardRef, useEffect, useRef } from 'react';
 import { Button, Tooltip } from 'antd';
-import {
-  ColumnWidthOutlined, DownloadOutlined, FileOutlined, MenuOutlined, MinusOutlined, MoreOutlined,
-  PlusOutlined, PrinterOutlined, RotateLeftOutlined,
-} from '@ant-design/icons';
+import { Download, EllipsisVertical, File, Menu, Minus, MoveHorizontal, Plus, Printer, RotateCw } from 'lucide-react';
 import { slug, type DocType, type Submission } from '../data/model';
 
 export type ViewerDoc = { t: DocType; x: Submission; n: number; latest: boolean; prev?: { n: number; s: string } };
@@ -39,9 +36,9 @@ export const DocViewer = forwardRef<HTMLDivElement, {
       <div className="viewer" ref={ref}>
         <div className="viewer-empty fade-part">
           <div>
-            <FileOutlined style={{ fontSize: 40, color: '#9ca3af', marginBottom: 8 }} />
+            <File size={40} style={{ color: '#9ca3af', marginBottom: 8 }} />
             <b style={{ display: 'block', color: '#fff' }}>{prev ? 'Waiting for a new submission' : 'No file submitted yet'}</b>
-            {prev ? `Version ${prev.n} was ${prev.s === 'ok' ? 'verified' : 'rejected'}. The client hasn’t uploaded a new version yet.` : 'The client hasn’t uploaded this document.'}
+            {prev ? `Version ${prev.n} ${prev.s === 'ok' ? 'was verified' : prev.s === 'rev' ? 'is waiting for review' : 'was rejected'}. The client hasn’t uploaded a new version yet.` : 'The client hasn’t uploaded this document.'}
             {prev && <div style={{ marginTop: 12 }}><Button onClick={() => onAction('last', 0)}>View version {prev.n}</Button></div>}
           </div>
         </div>
@@ -70,20 +67,20 @@ export const DocViewer = forwardRef<HTMLDivElement, {
   return (
     <div className="viewer" ref={ref}>
       <div className="viewer-bar">
-        {tool('Show pages', <MenuOutlined />)}
+        {tool('Show pages', <Menu size={16} />)}
         <span className="viewer-file fade-part">{slug(doc.t.name)}_v{doc.n}.pdf</span>
         <span className="viewer-chip fade-part" aria-live="polite">{page} / 2</span>
         <span className="viewer-sep" />
-        {tool('Zoom out', <MinusOutlined />, 'out', zoom <= 50)}
+        {tool('Zoom out', <Minus size={16} />, 'out', zoom <= 50)}
         <span className="viewer-chip">{zoom}%</span>
-        {tool('Zoom in', <PlusOutlined />, 'in', zoom >= 200)}
+        {tool('Zoom in', <Plus size={16} />, 'in', zoom >= 200)}
         <span className="viewer-sep" />
-        {tool('Fit to width', <ColumnWidthOutlined />, 'fit')}
-        {tool('Rotate', <RotateLeftOutlined style={{ transform: 'scaleX(-1)' }} />, 'rot')}
+        {tool('Fit to width', <MoveHorizontal size={16} />, 'fit')}
+        {tool('Rotate', <RotateCw size={16} />, 'rot')}
         <span style={{ flex: 1 }} />
-        {tool('Download', <DownloadOutlined />, undefined, false, 'Download is not available in this prototype')}
-        {tool('Print', <PrinterOutlined />, undefined, false, 'Print is not available in this prototype')}
-        {tool('More', <MoreOutlined />)}
+        {tool('Download', <Download size={16} />, undefined, false, 'Download is not available in this prototype')}
+        {tool('Print', <Printer size={16} />, undefined, false, 'Print is not available in this prototype')}
+        {tool('More', <EllipsisVertical size={16} />)}
       </div>
       <div className="viewer-body fade-part" ref={body}>
         <div className="viewer-page" style={style}>

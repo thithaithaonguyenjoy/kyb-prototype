@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Alert, Button, Checkbox, DatePicker, Drawer, Flex, Form, Input, Modal, Switch, Tag, Typography, theme,
 } from 'antd';
-import { ArrowLeftOutlined, ArrowRightOutlined, BankOutlined, CloseOutlined, CopyOutlined, UserOutlined } from '@ant-design/icons';
+import { ArrowLeft, ArrowRight, Building, Copy, User, X } from 'lucide-react';
 import dayjs, { type Dayjs } from 'dayjs';
 import { COUNT } from '../components/count';
 import { useKyb } from '../state';
@@ -133,7 +133,7 @@ export function RequestDrawer({ open, onClose, onViewDocType }: {
   };
 
   const removeBtn = (key: ListKey, id: string, label: string) => (
-    <Button type="text" size="small" className="row-remove" aria-label={`Remove ${label}`} icon={<CloseOutlined />} onClick={() => remove(key, id)} />
+    <Button type="text" size="small" className="row-remove" aria-label={`Remove ${label}`} icon={<X size={16} />} onClick={() => remove(key, id)} />
   );
 
   const renderItem = (key: ListKey) => (id: string) => {
@@ -162,13 +162,13 @@ export function RequestDrawer({ open, onClose, onViewDocType }: {
     return (
       <Flex align="center" gap={12} className="picked-row">
         {removeBtn(key, id, c.name)}
-        <BankOutlined style={{ color: token.colorPrimary, fontSize: 20 }} />
+        <Building size={20} style={{ color: token.colorPrimary }} />
         <Flex vertical style={{ flex: 1 }}>
           <Typography.Link>{c.name}</Typography.Link>
           <Typography.Text type="secondary" style={{ fontSize: 12, lineHeight: '20px' }}><b style={{ color: token.colorText, fontWeight: 600 }}>UEN:</b> {c.d}</Typography.Text>
         </Flex>
         <Tag bordered={false} style={{ background: token.colorPrimaryBg, color: token.colorPrimary }}>{(corpDocs[id] || []).length} selected</Tag>
-        <Button type="text" aria-label={`Choose documents for ${c.name}`} icon={<ArrowRightOutlined style={{ color: token.colorPrimary }} />}
+        <Button type="text" aria-label={`Choose documents for ${c.name}`} icon={<ArrowRight size={16} style={{ color: token.colorPrimary }} />}
           onClick={() => { setCorpDraft([...(corpDocs[id] || [])]); setCorpOpen(id); }} />
       </Flex>
     );
@@ -258,13 +258,13 @@ export function RequestDrawer({ open, onClose, onViewDocType }: {
             {mail && (
               <div className="delivery">
                 <Form layout="vertical" component="div">
-                  <Form.Item label={<span><UserOutlined /> Sender</span>} required>
+                  <Form.Item label={<span><User size={14} /> Sender</span>} required>
                     <CalmSelect value="kycapp@athr.com" disabled options={[{ value: 'kycapp@athr.com', label: 'kycapp@athr.com' }]} />
                   </Form.Item>
                 </Form>
-                <ArrowRightOutlined className="delivery-arrow" aria-hidden />
+                <ArrowRight size={16} className="delivery-arrow" aria-hidden />
                 <Form layout="vertical" component="div">
-                  <Form.Item label={<span><UserOutlined /> Recipient</span>} required validateStatus={errRcp ? 'error' : undefined} help={errRcp ? 'Choose who should receive the request email.' : undefined}>
+                  <Form.Item label={<span><User size={14} /> Recipient</span>} required validateStatus={errRcp ? 'error' : undefined} help={errRcp ? 'Choose who should receive the request email.' : undefined}>
                     <CalmSelect<string> placeholder="Select recipient" value={recipient} onChange={(v) => { touch(); setRecipient(v); }} options={recipients.map((c) => ({ value: c.e!, label: c.e! }))} />
                   </Form.Item>
                 </Form>
@@ -282,7 +282,7 @@ export function RequestDrawer({ open, onClose, onViewDocType }: {
           onClose={() => setCorpOpen(null)}
           title={corp && (
             <Flex align="flex-start" gap={8}>
-              <Button type="text" size="small" aria-label="Back" icon={<ArrowLeftOutlined />} onClick={() => setCorpOpen(null)} style={{ marginTop: 1 }} />
+              <Button type="text" size="small" aria-label="Back" icon={<ArrowLeft size={16} />} onClick={() => setCorpOpen(null)} style={{ marginTop: 1 }} />
               <div><div>{corp.name}</div><Typography.Text type="secondary" style={{ fontWeight: 400 }}>UEN: {corp.d}</Typography.Text></div>
             </Flex>
           )}
@@ -326,7 +326,7 @@ export function RequestDrawer({ open, onClose, onViewDocType }: {
         <p>Copy and save this link now. You won’t be able to retrieve it again. This link expires in 1 month.</p>
         <Flex align="center" gap={8} className="link-box">
           <code>{done?.link}</code>
-          <Button size="small" icon={<CopyOutlined />} onClick={async () => {
+          <Button size="small" icon={<Copy size={14} />} onClick={async () => {
             try { await navigator.clipboard.writeText(done?.link ?? ''); setCopied('Copied'); } catch { setCopied('Copy failed'); }
             window.setTimeout(() => setCopied('Copy'), 1600);
           }}>{copied}</Button>

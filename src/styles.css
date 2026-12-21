@@ -11,22 +11,55 @@ body { margin: 0; -webkit-font-smoothing: antialiased; }
 .strip span { color: #9ca3af; }
 .strip .strip-actions { margin-inline-start: auto; display: flex; gap: 8px; }
 
-/* side nav */
-.side { border-inline-end: 1px solid #e8eaed; }
-.side-nav { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 56px; padding: 8px 0; border-radius: 8px; color: #4b5563; font-size: 11px; line-height: 18px; font-weight: 500; }
-.side-nav .anticon { font-size: 20px; }
-.side-nav.is-on { background: #eeecfb; color: #3730a3; }
-.logo { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #fb923c); display: grid; place-items: center; color: #fff; font-weight: 600; font-size: 13px; }
+/* side nav (Figma "Sidnav") */
+.sidnav { background: #fff !important; border-inline-end: 1px solid rgba(198, 198, 198, .3); }
+.sidnav .ant-layout-sider-children { display: flex; flex-direction: column; align-items: center; padding: 20px 0 16px; }
+.sidnav-top { width: 67px; display: flex; justify-content: center; padding-bottom: 12px; border-bottom: 1px solid #e8eaed; }
+.sidnav-top .ant-btn { color: #4b5563; }
+.sidnav-nav { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 12px 6px 0; }
+.sidnav-item { width: 67px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px 4px; border-radius: 8px; color: #4b5563; font-size: 11px; line-height: 18px; font-weight: 500; cursor: pointer; }
+.sidnav-item:hover { background: #f3f4f5; color: #1f2937; }
+.sidnav-item.is-on { background: #eeecfb; color: #3730a3; }
+.sidnav-bottom { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px 0; }
+.sidnav-bottom hr { width: 67px; margin: 7px 0; border: 0; border-top: 1px solid #e8eaed; }
+.sidnav-org { background: linear-gradient(135deg, #f59e0b, #fb923c) !important; font-weight: 600; }
 
-/* page header */
-.page-header { padding: 16px 24px 0; }
-.page-header .meta { margin: 4px 0 12px 44px; color: #4b5563; }
-.page-header .meta b { font-weight: 500; color: #1f2937; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+/* page header (Figma "[Header] Entity Details") */
+.page-header-main { padding: 20px; }
+.page-header .meta { color: #4b5563; }
+.page-header .meta b { font-weight: 500; color: #1f2937; margin-inline-end: 4px; }
+.page-header .meta-file { display: inline-flex; align-items: center; gap: 4px; }
+.page-header .meta-file b { margin-inline-end: 0; }
+.subsection-title.ant-typography { margin: 0; font-size: 20px; line-height: 28px; }
+/* tab bars: 20px side padding and a bottom rule, as in Figma "Tabs" */
+.kyc-tabs > .ant-tabs-nav { margin: 0; padding: 0 20px; }
+.kyc-tabs > .ant-tabs-nav::before { border-color: #e8eaed; }
+.kyc-tabs .ant-tabs-tab { font-size: 14px; line-height: 22px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
 
-/* table */
-.doc-table .cell-link { padding: 0; height: auto; }
-.doc-table .expand-btn { margin: -4px -4px -4px 0; color: #4b5563; }
+/* sections and tables (Sublib "[Section]", "[Table]", "Table Column") */
+.table-card { overflow: hidden; }
+.section-header { padding-inline-end: 16px; min-height: 56px; }
+.section-title { margin: 0; padding: 16px; font-size: 16px; line-height: 24px; font-weight: 600; color: #0a0a0f; }
+.count-tag.ant-tag { margin: 0; line-height: 18px; }
+.section-filter { padding: 0 16px 12px; }
+.filter-item { display: flex; flex-direction: column; width: 224px; }
+.filter-label { padding-bottom: 8px; font-weight: 500; color: #1f2937; }
+.doc-table .cell-link { padding: 0; height: auto; max-width: 100%; }
+.doc-table .cell-link > span { overflow: hidden; text-overflow: ellipsis; }
+.doc-table .ant-table-cell { white-space: nowrap; }
+.doc-table .ant-table-thead > tr > th { font-weight: 600; }
+.doc-table .cell-expand { text-align: center; }
+.row-expand { width: 16px; height: 16px; padding: 0; display: inline-grid; place-items: center; border: 1px solid #e8eaed; border-radius: 6px; background: #fff; color: #1f2937; cursor: pointer; vertical-align: middle; }
+.row-expand:hover { border-color: #3730a3; color: #3730a3; }
+.row-expand:focus-visible { outline: 2px solid #3730a3; outline-offset: 1px; }
+/* the fixed left columns carry a shadow on their right edge, as in Figma, even before scrolling
+   (antd 6 only shows it once scrolled, and in colorSplit, which is almost invisible) */
+.doc-table .ant-table-cell-fix-start-shadow::after { box-shadow: inset 10px 0 8px -8px rgba(0, 0, 0, .12); }
+/* rows are 54px like the Figma Body Cell: a tag must not add line-height below itself */
+.doc-table td .ant-tag { vertical-align: top; }
+/* two-line headers stay 54px tall (Figma Header Cell) */
+.doc-table .ant-table-thead > tr > th { padding-block: 5px; height: 54px; line-height: 22px; }
 .doc-table .ver-row > td { background: #f0f5ff !important; animation: ver-in 120ms ease-out; }
 .doc-table .ver-row:hover > td { background: #e6edff !important; }
 .doc-table .ver-row .ver-name { padding-inline-start: 24px; display: inline-flex; align-items: center; }
@@ -34,7 +67,6 @@ body { margin: 0; -webkit-font-smoothing: antialiased; }
 @keyframes ver-in { from { opacity: 0; } }
 .doc-table .fresh-row > td { animation: fresh 2.4s cubic-bezier(.2, .8, .2, 1); }
 @keyframes fresh { 0%, 40% { background: #eeecfb; } 100% { background: #fff; } }
-.doc-table .ant-table-cell { white-space: nowrap; }
 .tag-button { cursor: pointer; }
 .tag-button:hover { background: #ffe4e4; border-color: #fca5a5; }
 
@@ -100,24 +132,54 @@ body { margin: 0; -webkit-font-smoothing: antialiased; }
 /* required mark after the label (Figma ".Required Mark") */
 .required-mark { color: #e02424; margin-inline-start: 4px; }
 
-/* overview: risk rating (Figma "Overall risk rating") */
-.risk-labels { font-size: 11px; line-height: 18px; letter-spacing: .02em; text-transform: uppercase; color: #374151; }
+/* overview cards (Figma "Check list", "AML Screen", "[Card] KYC risk rating", "[Card] KYC screening result") */
+.card-title { font-size: 16px; line-height: 24px; font-weight: 600; color: #0a0a0f; }
+.risk { flex: 1; min-width: 220px; }
+.risk-label { font-size: 10px; line-height: 15px; font-weight: 500; text-transform: uppercase; color: #4b5563; }
 .risk-word { font-size: 24px; line-height: 32px; font-weight: 600; }
 .risk-score { font-size: 16px; line-height: 24px; font-weight: 600; }
-.risk-bar { position: relative; height: 3px; margin: 12px 6px 0; border-radius: 2px; background: linear-gradient(90deg, #16ab7d 0%, #faad14 50%, #e02424 100%); }
-.risk-bar.is-empty { background: #e8eaed; }
-.risk-marker { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; border: 1.5px solid #b0b4bc; box-shadow: 0 1px 2px #0000001a; }
-.profile { display: flex; flex-direction: column; font-size: 12px; line-height: 20px; color: #4b5563; }
-.profile b { font-size: 14px; line-height: 22px; font-weight: 500; color: #1f2937; }
+.risk-scale { padding: 0 5px; pointer-events: none; }
+.risk-scale .ant-slider { margin: 13px 0; }
+.check-item { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; line-height: 22px; transition: color .3s; }
+.profile { display: flex; flex-direction: column; font-size: 12px; line-height: 20px; color: #4b5563; white-space: pre; }
+.profile b { font-size: 14px; line-height: 22px; font-weight: 600; color: #1f2937; }
+.screen-intro { font-size: 14px; line-height: 22px; color: #545457; }
+.screen-row { min-height: 58px; padding: 8px 16px; border: 1px solid #e8eaed; border-radius: 12px; }
+.screen-row .ant-tag { margin-inline-end: 0; }
+.screen-title { font-size: 14px; line-height: 22px; font-weight: 600; color: #1f2937; }
+.screen-note { font-size: 12px; line-height: 20px; color: #4b5563; }
+.screen-dot { width: 6px; height: 6px; border-radius: 8px; flex: none; }
 
-/* overview: sanction screening rows */
-.screen-row { padding: 8px 8px 8px 16px; border: 1px solid #e8eaed; border-radius: 8px; }
-.screen-row b { font-weight: 500; }
-.screen-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
-
-/* eKYC */
-.ekyc .ant-descriptions-item-label { color: #1f2937 !important; font-weight: 500; }
-.ekyc .ant-descriptions-item-content { color: #4b5563 !important; }
+/* eKYC (Figma "Didit Result") */
+.ekyc { display: flex; gap: 16px; flex-wrap: wrap; }
+.ekyc dl { flex: 1; min-width: 280px; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.ekyc dl > div { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-weight: 500; line-height: 22px; }
+.ekyc dt { color: #1f2937; }
+.ekyc dd { margin: 0; color: #4b5563; }
+.ekyc .ant-tag { margin: 0; }
 .cases-table .ant-table-thead th { white-space: normal; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .check-item { transition: color .3s; }
+
+/* Cases table: party icon column, nested related parties of a corporate shareholder */
+.cases-table .cell-icon { text-align: center; }
+.cases-table .cell-icon svg { vertical-align: -3px; }
+.cases-table .cell-link.is-nested { padding-inline-start: 12px; }
+.ant-breadcrumb li { display: inline-flex; align-items: center; }
+
+/* Upload Documents (Figma "OV · Upload document"): padding 20/24, radius 12, header 8 + gap 16, footer 16 + 20 */
+.upload-modal .ant-modal-container { padding: 20px 24px; border-radius: 12px; }
+.upload-modal .ant-modal-header { margin-bottom: 24px; }
+.upload-modal .ant-modal-footer { margin-top: 36px; }
+.upload-dragger { height: 260px; }
+.upload-dragger .ant-upload-btn { padding: 16px !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; }
+.upload-dragger svg { margin-bottom: 16px; }
+.upload-text { margin: 0 0 4px; font-size: 16px; line-height: 24px; color: #4b5563; }
+.upload-browse { color: #3730a3; font-weight: 500; }
+.upload-hint { margin: 0; font-size: 14px; line-height: 22px; color: #6b7280; }
+.upload-list { display: flex; flex-direction: column; gap: 8px; }
+.upload-row { min-height: 32px; }
+.upload-name { flex: 1; min-width: 0; padding: 0 8px; display: flex; }
+.upload-name .ant-typography { max-width: 100%; }
+.upload-remove.ant-btn { width: 24px; height: 24px; min-width: 24px; color: #6b7280; }
+.upload-problem { width: 200px; padding-inline: 11px; flex: none; }

@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
-import { Button, Card, Flex, Table, Tag, Tooltip, Typography, theme, type TableColumnsType } from 'antd';
-import { FileAddOutlined, MinusSquareOutlined, PlusSquareOutlined, SendOutlined, UploadOutlined } from '@ant-design/icons';
+import { Button, Card, Flex, Table, Tag, Tooltip, theme, type TableColumnsType } from 'antd';
+import { FileCog, Send, Upload } from 'lucide-react';
+import { ExpandButton, SectionHeader, FilterItem } from '../components/Section';
 import { useKyb } from '../state';
 import { CalmSelect } from '../components/CalmSelect';
 import { StatusTag } from '../components/StatusTag';
 import { STATUS_LABEL, hasDocs, type Row, type Submission } from '../data/model';
+import { noDocFilters, pickFilter } from '../data/logic';
 
 type Rec = {
   key: string;
@@ -18,11 +20,12 @@ type Rec = {
   children?: Rec[];
 };
 
-export function DocumentTable({ onReview, onReason, onManage, onRequest }: {
+export function DocumentTable({ onReview, onReason, onManage, onRequest, onUpload }: {
   onReview: (id: string, vi?: number) => void;
   onReason: (id: string, vi?: number) => void;
   onManage: () => void;
   onRequest: () => void;
+  onUpload: () => void;
 }) {
   const k = useKyb();
   const { token } = theme.useToken();
@@ -48,7 +51,7 @@ export function DocumentTable({ onReview, onReason, onManage, onRequest }: {
   const dash = (v?: string) => v || '-';
   const columns: TableColumnsType<Rec> = [
     {
-      title: 'Document Type', key: 'name', fixed: 'left', width: 300,
+      title: 'Document Type', key: 'name', fixed: 'left', width: 224, ellipsis: true,
       render: (_, rec) => {
         const name = typeOf(rec.row.id).name;
         if (rec.kind === 'ver') {
@@ -59,86 +62,82 @@ export function DocumentTable({ onReview, onReason, onManage, onRequest }: {
             </span>
           );
         }
-        const n = rec.children?.length ?? 0;
-        const open = expanded.includes(rec.row.id);
-        return (
-          <Flex align="center" justify="space-between" gap={12}>
-            {/* a name is clickable only when there is a submitted document to review */}
-            {hasDocs(rec.row)
-              ? <Button type="link" className="cell-link" onClick={() => onReview(rec.row.id)}>{name}</Button>
-              : <span>{name}</span>}
-            {n > 0 && (
-              <Button
-                type="text" size="small" className="expand-btn"
-                aria-expanded={open}
-                aria-label={`${open ? 'Hide' : 'Show'} ${n} version${n > 1 ? 's' : ''} of ${name}`}
-                icon={open ? <MinusSquareOutlined /> : <PlusSquareOutlined />}
-                onClick={() => toggleExpand(rec.row.id)}
-              />
-            )}
-          </Flex>
-        );
+        // a name is clickable only when there is a submitted document to review
+        return hasDocs(rec.row)
+          ? <Button type="link" className="cell-link" onClick={() => onReview(rec.row.id)}>{name}</Button>
+          : <span>{name}</span>;
       },
     },
-    { title: 'Status', key: 's', width: 170, render: (_, rec) => <StatusTag s={rec.x.s} onOpenReason={() => onReason(rec.row.id, rec.vi)} /> },
+    {
+      // Figma "Expansion": its own 48px column with the Row Expand Button
+      title: '', key: 'expand', fixed: 'left', width: 48, className: 'cell-expand',
+      render: (_, rec) => {
+        if (rec.kind === 'ver') return null;
+        const n = rec.children?.length ?? 0;
+        if (!n) return null;
+        const name = typeOf(rec.row.id).name;
+        const open = expanded.includes(rec.row.id);
+        return <ExpandButton open={open} label={`${open ? 'Hide' : 'Show'} ${n} version${n > 1 ? 's' : ''} of ${name}`} onClick={() => toggleExpand(rec.row.id)} />;
+      },
+    },
+    { title: 'Status', key: 's', width: 200, render: (_, rec) => <StatusTag s={rec.x.s} onOpenReason={() => onReason(rec.row.id, rec.vi)} /> },
     {
       // long emails are cut with an ellipsis; the tooltip shows the full address
       title: 'Submitted By', key: 'by', width: 200, ellipsis: { showTitle: false },
       render: (_, r) => (r.x.by && r.x.by !== '-' ? <Tooltip title={r.x.by} placement="topLeft"><span>{r.x.by}</span></Tooltip> : '-'),
     },
-    { title: 'Submitted On', key: 'on', render: (_, r) => dash(r.x.on) },
-    { title: 'Deadline', key: 'dl', render: (_, r) => dash(r.x.dl) },
-    { title: 'Requested On', key: 'ro', render: (_, r) => dash(r.x.ro) },
-    { title: 'Requested By', key: 'rb', render: (_, r) => dash(r.x.rb) },
-    { title: 'Last Reviewed By', key: 'rvb', render: (_, r) => dash(r.x.rvb) },
-    { title: 'Last Reviewed On', key: 'rvo', render: (_, r) => dash(r.x.rvo) },
+    { title: 'Submitted On', key: 'on', width: 132, ellipsis: true, render: (_, r) => dash(r.x.on) },
+    { title: 'Deadline', key: 'dl', width: 132, ellipsis: true, render: (_, r) => dash(r.x.dl) },
+    { title: 'Requested On', key: 'ro', width: 132, ellipsis: true, render: (_, r) => dash(r.x.ro) },
+    { title: 'Requested By', key: 'rb', width: 132, ellipsis: true, render: (_, r) => dash(r.x.rb) },
+    { title: 'Last Reviewed By', key: 'rvb', width: 132, ellipsis: true, render: (_, r) => dash(r.x.rvb) },
+    { title: 'Last Reviewed On', key: 'rvo', width: 132, ellipsis: true, render: (_, r) => dash(r.x.rvo) },
   ];
 
   const filterSelect = (label: string, key: keyof typeof filters, options: string[]) => (
-    <Flex vertical gap={8} style={{ width: 240 }}>
-      <span id={`fl-${key}`}>{label}</span>
+    <FilterItem label={label} id={`fl-${key}`}>
       <CalmSelect<string[]>
         mode="multiple"
         aria-labelledby={`fl-${key}`}
         placeholder="Please Select"
         value={filters[key]}
-        onChange={(v) => { setFresh([]); setFilters({ ...filters, [key]: v }); }}
+        // selecting every option resets the filter (logic.ts pickFilter)
+        onChange={(v) => { setFresh([]); setFilters({ ...filters, [key]: pickFilter(v, options) }); }}
         options={options.map((o) => ({ value: o, label: o }))}
         maxTagCount={filters[key].length > 2 ? 1 : 2}
         maxTagPlaceholder={(o) => `+${o.length}`}
         showSearch={false}
         style={{ width: '100%' }}
       />
-    </Flex>
+    </FilterItem>
   );
 
   const selectable = visible.filter((r) => r.s !== 'ok');
 
   return (
     <Card className="table-card" styles={{ body: { padding: 0 } }}>
-      <Flex wrap align="center" gap={12} style={{ padding: 16 }}>
-        <Typography.Title level={5} style={{ margin: 0, flex: 1, display: 'flex', alignItems: 'center', gap: 8 }}>
-          Document Requirements <Tag style={{ marginInlineEnd: 0, fontWeight: 400 }}>{filtering ? `${visible.length} of ${rows.length}` : rows.length}</Tag>
-        </Typography.Title>
-        <Flex wrap gap={8} align="center">
-          {picked.length > 0 && <span aria-live="polite" style={{ marginInlineEnd: 8 }}><b>{picked.length}</b> selected</span>}
-          <Button color="primary" variant="filled" icon={<FileAddOutlined />} onClick={onManage}>Manage Document Types</Button>
-          <Button color="primary" variant="filled" icon={<UploadOutlined />}>Upload Documents</Button>
-          <Button color="primary" variant="filled" icon={<SendOutlined />} onClick={onRequest}>Request Information</Button>
-        </Flex>
-      </Flex>
-      <Flex wrap align="flex-end" gap="12px 16px" style={{ padding: '0 16px 16px' }} role="group" aria-label="Filter documents">
+      <SectionHeader
+        title="Document Requirements"
+        count={filtering ? `${visible.length} of ${rows.length}` : rows.length}
+        picked={picked.length}
+        actions={<>
+          <Button color="primary" variant="filled" icon={<FileCog size={16} />} onClick={onManage}>Manage Document Types</Button>
+          <Button color="primary" variant="filled" icon={<Upload size={16} />} onClick={onUpload}>Upload Documents</Button>
+          <Button color="primary" variant="filled" icon={<Send size={16} />} onClick={onRequest}>Request Information</Button>
+        </>}
+      />
+      <Flex wrap align="flex-end" gap={16} className="section-filter" role="group" aria-label="Filter documents">
         {filterSelect('Status', 's', Object.values(STATUS_LABEL))}
         {filterSelect('Submitted By', 'by', uniq('by'))}
         {filterSelect('Requested By', 'rb', uniq('rb'))}
-        {filtering && <Button type="link" onClick={() => setFilters({ s: [], by: [], rb: [] })}>Clear filters</Button>}
+        {filtering && <Button type="link" onClick={() => setFilters(noDocFilters())}>Clear filters</Button>}
       </Flex>
       <Table<Rec>
         className="doc-table"
         columns={columns}
         dataSource={data}
         pagination={false}
-        scroll={{ x: 1180 }}
+        scroll={{ x: 1500 }}
         rowClassName={(rec) => [rec.kind === 'ver' && 'ver-row', rec.kind === 'main' && fresh.includes(rec.row.id) && 'fresh-row'].filter(Boolean).join(' ')}
         expandable={{
           expandedRowKeys: expanded,
@@ -170,7 +169,7 @@ export function DocumentTable({ onReview, onReason, onManage, onRequest }: {
           emptyText: (
             <span style={{ color: token.colorTextDescription }}>
               No documents match these filters.{' '}
-              <Button type="link" style={{ padding: 0 }} onClick={() => setFilters({ s: [], by: [], rb: [] })}>Clear filters</Button>
+              <Button type="link" style={{ padding: 0 }} onClick={() => setFilters(noDocFilters())}>Clear filters</Button>
             </span>
           ),
         }}

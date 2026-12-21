@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type SetStateAction } from 'react';
 import { App } from 'antd';
-import { catalog0, rows0, matchFilters, WHY, hasDocs, type DocType, type Filters, type Row } from './data/model';
+import { catalog0, rows0, hasDocs, type DocType, type Row } from './data/model';
 import { ENTITY_ID, PARTIES, cases0, partyOf, partyRows0, type Party } from './data/parties';
-import { autoDelay, checklist, docStatus, kycStatus, riskOf, type CaseState, type Ctx } from './data/logic';
+import { autoDelay, canRequestEkyc, checklist, docStatus, isFiltering, kycStatus, matchDocFilters, noDocFilters, riskOf, type CaseState, type Ctx, type DocFilters } from './data/logic';
 import { rel, today } from './data/dates';
 
 /** Where the user is: the entity page (tabs Cases / Documents) or one related party's KYC page. */
@@ -17,7 +17,6 @@ const parseHash = (): View => {
 const toHash = (v: View) => (v.party === ENTITY_ID ? `#/${v.tab}` : `#/party/${v.party}/${v.tab}`);
 
 const allRows0 = () => ({ [ENTITY_ID]: rows0(), ...partyRows0() });
-const noFilters = (): Filters => ({ s: [], by: [], rb: [] });
 export const nameOf = (id: string) => partyOf(id)?.name ?? 'Athr Corporate Services PTE. LTD.';
 
 /** Request documents: Not Started → Submission Pending. A re-request keeps the old submission as a version. */
@@ -28,8 +27,8 @@ export function applyRequest(rows: Row[], ids: string[], dl: string): Row[] {
     let r = next.find((x) => x.id === id);
     if (!r) { r = { id, s: 'none', by: '-', on: '-', dl: '-', ro: '-', rb: '-', rvb: '-', rvo: '-', v: [] }; next.push(r); }
     if (hasDocs(r)) {
-      r.v.unshift({ n: r.v.length + 1, s: r.s === 'ok' ? 'ok' : 'rej', by: r.by, on: r.on, dl: r.dl, ro: r.ro, rb: r.rb,
-        rvb: r.rvb === '-' ? 'Vicky' : r.rvb, rvo: r.rvo === '-' ? now : r.rvo, why: r.why || WHY[1] });
+      // the old submission keeps its own status; one never reviewed stays Pending Review in the queue
+      r.v.unshift({ n: r.v.length + 1, s: r.s, by: r.by, on: r.on, dl: r.dl, ro: r.ro, rb: r.rb, rvb: r.rvb, rvo: r.rvo, why: r.why });
     }
     Object.assign(r, { s: 'pend', dl, ro: now, rb: 'You', by: '-', on: '-', rvb: '-', rvo: '-', why: undefined });
   });
@@ -48,7 +47,7 @@ function useKybState() {
   const [view, setView] = useState<View>(parseHash);
   const [picked, setPicked] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<string[]>([]);
-  const [filters, setFilters] = useState<Filters>(noFilters);
+  const [filters, setFilters] = useState<DocFilters>(noDocFilters);
   const [fresh, setFresh] = useState<string[]>([]);
   const [casePicked, setCasePicked] = useState<string[]>([]);
   const timers = useRef(new Set<number>());
@@ -117,7 +116,7 @@ function useKybState() {
 
   /** Request eKYC: sends the link (Not Started → Submission Pending). Returns who got it. */
   const requestEkyc = (ids: string[]) => {
-    const sent = ids.map(partyOf).filter((p): p is Party => !!p && p.type === 'Individual' && !!p.email && cases[p.id].ekyc !== 'done' && cases[p.id].ekyc !== 'progress');
+    const sent = ids.map(partyOf).filter((p): p is Party => !!p && canRequestEkyc(ctx, p));
     setCases((c) => { const n = { ...c }; sent.forEach((p) => { n[p.id] = { ...n[p.id], ekyc: 'pend', updatedBy: 'You', updatedOn: today(), requestedBy: 'You', requestedOn: today() }; }); return n; });
     return sent;
   };
@@ -150,6 +149,7 @@ function useKybState() {
   const docStatusOf = useCallback((id: string) => docStatus(docsOf(id)), [docsOf]);
   const riskFor = useCallback((id: string) => riskOf(ctx, id), [ctx]);
   const checklistOf = useCallback((id: string) => checklist(ctx, id, partyOf(id)), [ctx]);
+  const ekycAllowed = useCallback((p: Party) => canRequestEkyc(ctx, p), [ctx]);
 
   // ---------------------------------------------------------------- navigation
   useEffect(() => {
@@ -159,7 +159,7 @@ function useKybState() {
   }, []);
   // table selection, filters and expanded rows belong to one page
   useEffect(() => {
-    setPicked([]); setExpanded([]); setFilters(noFilters()); setFresh([]); setCasePicked([]);
+    setPicked([]); setExpanded([]); setFilters(noDocFilters()); setFresh([]); setCasePicked([]);
     window.scrollTo({ top: 0 });
   }, [party]);
 
@@ -170,8 +170,8 @@ function useKybState() {
   }, [party, view.tab]);
 
   const typeOf = useCallback((id: string) => catalog.find((t) => t.id === id)!, [catalog]);
-  const match = useMemo(() => matchFilters(filters), [filters]);
-  const filtering = filters.s.length + filters.by.length + filters.rb.length > 0;
+  const match = useMemo(() => matchDocFilters(filters), [filters]);
+  const filtering = isFiltering(filters);
 
   const reset = () => {
     timers.current.forEach((t) => window.clearTimeout(t));
@@ -181,7 +181,7 @@ function useKybState() {
     setCatalog(catalog0());
     setDocs(allRows0());
     setCases(cases0());
-    setPicked([]); setExpanded([]); setFilters(noFilters()); setFresh([]); setCasePicked([]);
+    setPicked([]); setExpanded([]); setFilters(noDocFilters()); setFresh([]); setCasePicked([]);
     go({ party: ENTITY_ID, tab: 'docs' });
     toast('Prototype reset', 'Everything is back to its starting state.');
   };
@@ -191,7 +191,7 @@ function useKybState() {
     filters, setFilters, fresh, setFresh,
     view, go, party, partyInfo, casePicked, setCasePicked,
     cases, docsOf, requestDocs, requestEkyc, runAml, simulate, touch,
-    kycOf, docStatusOf, riskFor, checklistOf,
+    kycOf, docStatusOf, riskFor, checklistOf, ekycAllowed,
     typeOf, match, filtering, toast, reset,
     allParties: PARTIES,
   };

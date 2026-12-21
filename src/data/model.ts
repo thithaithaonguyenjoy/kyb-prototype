@@ -124,9 +124,3 @@ export const inUse = (rows: Row[], id: string) => rows.some((r) => r.id === id &
 export const fmt = (d: Date) =>
   `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 export const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-
-export interface Filters { s: string[]; by: string[]; rb: string[] }
-export const matchFilters = (f: Filters) => (r: Row) =>
-  (!f.s.length || f.s.includes(STATUS_LABEL[r.s])) &&
-  (!f.by.length || f.by.includes(r.by)) &&
-  (!f.rb.length || f.rb.includes(r.rb));

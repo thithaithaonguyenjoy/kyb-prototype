@@ -116,7 +116,8 @@ export const aptviseTheme: ThemeConfig = {
       colorLink: '#3730a3',
       colorLinkHover: '#5551ce',
       colorLinkActive: '#252080',
-      fontWeight: 400,
+      // Sublib buttons use Base/Medium (500), not the master's Button/fontWeight (400)
+      fontWeight: 500,
       paddingInline: 15,
       defaultShadow: '0 2px 0 rgba(0,0,0,0.02)',
       primaryShadow: '0 2px 0 rgba(55,48,163,0.1)',
@@ -165,6 +166,40 @@ export const aptviseTheme: ThemeConfig = {
     Tag: {
       defaultBg: gray[2],
       defaultColor: gray[9],
+    },
+    // Sublib cards and sections: borderRadiusXL (12), padding 16, no border
+    Card: {
+      borderRadiusLG: 12,
+      bodyPadding: 16,
+      headerPadding: 16,
+    },
+    // KYC tabs: 8px vertical padding, 32px gutter (Figma Tabs instance)
+    Tabs: {
+      horizontalItemPadding: '8px 0',
+      horizontalItemGutter: 32,
+      horizontalMargin: '0',
+      itemColor: gray[9],
+      itemSelectedColor: '#3730a3',
+      inkBarColor: '#3730a3',
+    },
+    Breadcrumb: {
+      itemColor: gray[6],
+      lastItemColor: gray[9],
+      linkColor: gray[6],
+      linkHoverColor: gray[9],
+      separatorColor: gray[6],
+      separatorMargin: 8,
+    },
+    // risk rating scale (Figma Slider): 4px rail, 14px handle with a 2px colorPrimaryBorder ring
+    Slider: {
+      railSize: 4,
+      handleSize: 10,
+      handleSizeHover: 10,
+      handleLineWidth: 2,
+      handleLineWidthHover: 2,
+      handleColor: '#c7c4f4',
+      handleActiveColor: '#c7c4f4',
+      dotSize: 8,
     },
     Drawer: {
       footerPaddingBlock: 8,
