@@ -16,6 +16,11 @@ with sync_playwright() as p:
     pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
     check('corporate filter = 2', rows().count()==2)
     pg.get_by_role('button',name='Clear filters').click(); pg.wait_for_timeout(200)
+    # corporate shareholders open their own related parties in place
+    pg.get_by_role('button',name='Show the related parties of Conroy LLC').click(); pg.wait_for_timeout(250)
+    check('expand corporate shows 3 related parties', pg.locator('.cases-table tr.ver-row').count()==3)
+    pg.get_by_role('button',name='Hide the related parties of Conroy LLC').click(); pg.wait_for_timeout(250)
+    check('email collect tag for missing email', 'Submission Delayed' in pg.locator('.cases-table tr.ant-table-row', has_text='Moses Macejkovic').inner_text())
     # eKYC with nothing selected
     pg.get_by_role('button',name='Request eKYC').click(); pg.wait_for_timeout(300)
     check('eKYC asks to select', pg.get_by_text('Select who should do eKYC').count()==1)
