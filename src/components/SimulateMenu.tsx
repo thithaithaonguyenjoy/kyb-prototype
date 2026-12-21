@@ -32,9 +32,10 @@ export function SimulateMenu() {
           onClick: () => k.simulate.ekycFinished(id) },
       ] : []),
     ] },
+    // AML is triggered by Request Information; here the provider can only answer early
     { type: 'group', label: 'As the AML provider', children: [
-      { key: 'aml', disabled: aml === 'running', label: aml === 'done' ? 'Run AML screening again' : 'Run AML screening',
-        onClick: () => k.simulate.aml(id) },
+      { key: 'aml', disabled: aml !== 'running', label: aml === 'running' ? 'Return AML results now' : 'Return AML results (starts with Request Information)',
+        onClick: () => k.simulate.amlReturnsNow(id) },
     ] },
   ];
   return (

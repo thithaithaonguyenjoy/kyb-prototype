@@ -87,18 +87,25 @@ function useKybState() {
   const rows = docsOf(party);
   const setRows = useCallback((u: SetStateAction<Row[]>) => setDocsFor(party, u), [party, setDocsFor]);
 
-  /** AML screening by the third-party provider: it runs for a few seconds, then returns results and the risk score. */
+  /**
+   * AML screening by the third-party provider. It is triggered when a Request Information is
+   * created; a few seconds later the provider returns results and the risk score.
+   */
+  const amlTimers = useRef(new Map<string, number>());
+  const amlReturn = (ids: string[]) => {
+    ids.forEach((id) => { window.clearTimeout(amlTimers.current.get(id)); amlTimers.current.delete(id); });
+    setCases((c) => {
+      const n = { ...c };
+      ids.forEach((id) => { n[id] = { ...n[id], aml: 'done', risk: partyOf(id)?.riskIfScreened ?? 'low', updatedBy: 'AML provider', updatedOn: today() }; });
+      return n;
+    });
+    toast('AML screening results received', ids.length === 1 ? `Results and a risk score are back for ${nameOf(ids[0])}.` : `Results and risk scores are back for ${ids.length} parties.`, 'info');
+  };
   const runAml = (ids: string[]) => {
     if (!ids.length) return;
     setCases((c) => { const n = { ...c }; ids.forEach((id) => { n[id] = { ...n[id], aml: 'running', risk: undefined }; }); return n; });
-    later(4000, () => {
-      setCases((c) => {
-        const n = { ...c };
-        ids.forEach((id) => { n[id] = { ...n[id], aml: 'done', risk: partyOf(id)?.riskIfScreened ?? 'low', updatedBy: 'AML provider', updatedOn: today() }; });
-        return n;
-      });
-      toast('AML screening results received', ids.length === 1 ? `Results and a risk score are back for ${nameOf(ids[0])}.` : `Results and risk scores are back for ${ids.length} parties.`, 'info');
-    });
+    const t = window.setTimeout(() => amlReturn(ids.filter((id) => amlTimers.current.get(id) === t)), 4000);
+    ids.forEach((id) => amlTimers.current.set(id, t));
   };
 
   /** Request Information: documents go to Submission Pending for each party. */
@@ -126,17 +133,16 @@ function useKybState() {
     deadlinePasses: (id: string) => setDocsFor(id, (rs) => rs.map((r) => (r.s === 'pend' ? { ...r, dl: rel(-1) } : r))),
     /** the client opens the eKYC link: → In Progress */
     ekycOpened: (id: string) => { patchCase(id, { ekyc: 'progress' }); touch([id]); },
-    /** the client finishes eKYC; Didit returns the result, then AML screening runs */
+    /** the client finishes eKYC and Didit returns the result (AML is not part of eKYC: it starts with Request Information) */
     ekycFinished: (id: string) => {
       toast('Waiting for Didit', `${nameOf(id)} finished eKYC. Didit is checking the ID, liveness and face match.`, 'info');
       later(2000, () => {
         setCases((c) => ({ ...c, [id]: { ...c[id], ekyc: 'done', updatedBy: 'Didit', updatedOn: today() } }));
-        toast('eKYC result received', `Didit returned the eKYC result for ${nameOf(id)}. AML screening has started.`);
-        runAml([id]);
+        toast('eKYC result received', `Didit returned the eKYC result for ${nameOf(id)}.`);
       });
     },
-    /** run AML screening for this party now */
-    aml: (id: string) => runAml([id]),
+    /** the AML provider returns its results now instead of in a few seconds */
+    amlReturnsNow: (id: string) => amlReturn([id]),
   };
 
   // ---------------------------------------------------------------- derived
@@ -170,6 +176,8 @@ function useKybState() {
   const reset = () => {
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current.clear();
+    amlTimers.current.forEach((t) => window.clearTimeout(t));
+    amlTimers.current.clear();
     setCatalog(catalog0());
     setDocs(allRows0());
     setCases(cases0());

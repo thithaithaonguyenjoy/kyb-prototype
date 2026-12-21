@@ -1,5 +1,5 @@
 import { Avatar, Button, Card, Divider, Flex, Spin, Tag, Typography, theme } from 'antd';
-import { ArrowRightOutlined, BorderOutlined, CheckCircleOutlined, CheckSquareOutlined, ClockCircleOutlined, UserOutlined } from '@ant-design/icons';
+import { ArrowRightOutlined, BorderOutlined, CheckCircleOutlined, CheckSquareOutlined, ClockCircleOutlined, SafetyOutlined, UserOutlined } from '@ant-design/icons';
 import { useKyb } from '../state';
 import { ENTITY_ID, RISK_SCORE, partyOf, type Risk } from '../data/parties';
 
@@ -82,7 +82,14 @@ export function OverviewCards({ id = ENTITY_ID }: { id?: string }) {
         </Flex>
       </Card>
       <Card variant="borderless" styles={{ body: { padding: 16 } }}>
-        <Typography.Title level={5} style={{ margin: '0 0 12px' }}>Sanction screening</Typography.Title>
+        <Flex justify="space-between" align="center" gap={12} style={{ marginBottom: 12 }}>
+          <Typography.Title level={5} style={{ margin: 0 }}>Sanction screening</Typography.Title>
+          {/* AML also starts with every Request Information; the account manager can run it any time */}
+          <Button color="primary" variant="filled" icon={<SafetyOutlined />} loading={aml === 'running'}
+            onClick={() => { k.runAml([id]); k.touch([id]); }}>
+            {aml === 'running' ? 'Screening…' : aml === 'done' ? 'Rerun AML Screening' : 'Run AML Screening'}
+          </Button>
+        </Flex>
         <Typography.Paragraph type="secondary" style={{ marginBottom: aml === 'done' ? 16 : 0 }}>
           {aml === 'done' && `AML screening has been run for this ${kind}`}
           {aml === 'running' && <Flex gap={8} align="center"><Spin size="small" />AML screening is running. Results and the risk score will appear here.</Flex>}
