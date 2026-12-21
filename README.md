@@ -17,6 +17,7 @@ With `npm run build && npx vite preview` running:
 ```bash
 python3 tests/flows.py   # Playwright, walks through the document flows
 python3 tests/cases.py   # Cases tab and related party pages
+python3 tests/lifecycle.py  # status rules: documents, eKYC, AML, risk, checklist
 ```
 
 ## Structure
@@ -25,7 +26,8 @@ src/
   theme/aptvise.ts      Aptvise → antd theme (global + component tokens from Figma)
   theme/motion.css      calm motion: fades only, no bounce, no scale
   data/model.ts         sample data and domain model (document types, versions)
-  data/parties.ts       related parties and their own document requirements
+  data/parties.ts       related parties, their case state and documents
+  data/logic.ts         status rules: every status on screen is derived here
   state.tsx             shared prototype state
   components/           CalmSelect, CalmList, StatusTag, DocViewer, OverviewCards
   flows/                DocumentTable, RequestDrawer, ManageDrawer, DocTypeModal,
