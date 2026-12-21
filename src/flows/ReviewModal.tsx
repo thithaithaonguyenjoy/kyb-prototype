@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Flex, Input, Modal, Typography, theme } from 'antd';
-import { CheckCircleFilled, CheckOutlined, CloseOutlined, ExclamationCircleOutlined, InfoCircleFilled } from '@ant-design/icons';
+import { Check, CircleAlert, CircleCheck, Info, X } from 'lucide-react';
 import { COUNT } from '../components/count';
 import { useKyb } from '../state';
 import { StatusTag } from '../components/StatusTag';
@@ -167,8 +167,8 @@ export function ReviewModal({ target, onClose }: { target: { id: string; vi?: nu
             </Flex>
             {canDecide && (
               <Flex gap={8}>
-                <Button color="danger" variant="filled" icon={<CloseOutlined />} disabled={switching} onClick={() => { setReason(''); setRejectOpen(true); }} style={{ minWidth: 100 }}>Reject</Button>
-                <Button icon={<CheckOutlined />} disabled={switching} onClick={() => decide({ s: 'ok' })} className="btn-success" style={{ minWidth: 100 }}>Verify</Button>
+                <Button color="danger" variant="filled" icon={<X size={16} />} disabled={switching} onClick={() => { setReason(''); setRejectOpen(true); }} style={{ minWidth: 100 }}>Reject</Button>
+                <Button icon={<Check size={16} />} disabled={switching} onClick={() => decide({ s: 'ok' })} className="btn-success" style={{ minWidth: 100 }}>Verify</Button>
               </Flex>
             )}
           </Flex>
@@ -178,8 +178,8 @@ export function ReviewModal({ target, onClose }: { target: { id: string; vi?: nu
           <>
             <div className="review-note" style={{ background: noteColor.bg, borderColor: noteColor.bd }}>
               {kind === 'ok'
-                ? <CheckCircleFilled style={{ color: noteColor.ic }} />
-                : <InfoCircleFilled style={{ color: noteColor.ic }} />}
+                ? <CircleCheck size={16} style={{ color: noteColor.ic }} />
+                : <Info size={16} style={{ color: noteColor.ic }} />}
               <div>{text}</div>
             </div>
             <DocViewer
@@ -200,7 +200,7 @@ export function ReviewModal({ target, onClose }: { target: { id: string; vi?: nu
         transitionName="calm-modal-fade"
         width={448}
         closable={false}
-        title={<Flex gap={12} align="center"><ExclamationCircleOutlined style={{ color: token.colorWarning, fontSize: 22 }} />Reject Document?</Flex>}
+        title={<Flex gap={12} align="center"><CircleAlert size={22} style={{ color: token.colorWarning }} />Reject Document?</Flex>}
         onCancel={() => setRejectOpen(false)}
         footer={<Flex justify="flex-end" gap={8}>
           <Button onClick={() => setRejectOpen(false)}>Cancel</Button>
