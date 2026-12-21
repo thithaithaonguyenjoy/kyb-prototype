@@ -64,6 +64,9 @@ export const catalog0 = (): DocType[] => [
   mk('ubo', 'Ultimate beneficial owner declaration', 'Signed by a director', 'Corporate'),
   mk('pid', 'Passport or national ID', 'Clear colour copy of the photo page', 'Individual'),
   mk('cv', 'Director CV', 'Professional history for the last 10 years', 'Individual'),
+  mk('pora', 'Proof of residential address', 'Utility bill or bank letter, issued in the last 3 months', 'Individual'),
+  mk('sow', 'Source of wealth declaration', 'How the individual built their wealth', 'Individual'),
+  mk('pep', 'PEP self-declaration', 'Politically exposed person status, signed', 'Individual'),
   mk('ar', 'Annual return (pre-2018 format)', 'Replaced by the ACRA Business Profile', 'Corporate', 'sg', false),
   mk('tax', 'Tax residency self-certification (old form)', 'Replaced by the 2024 CRS form', 'Individual', 'both', false),
 ];
