@@ -16,6 +16,7 @@ Portfolio prototype for a Senior Product Designer job search. The designer speak
   - Theme: `src/theme/aptvise.ts`, values read from the Figma variable collections (seed, map, alias, components) and effect styles of the design system master.
   - Motion: `src/theme/motion.css`. Use `transitionName="calm-fade"` on Select (via `CalmSelect`) and `transitionName="calm-modal-fade"` on every Modal. Use keyframe animations, not CSS transitions, for enter/leave: a popup only unmounts when its animation ends.
   - Dropdowns: always use `CalmSelect` (hover-out close, 300ms fade) instead of a bare antd `Select`.
+  - Notification: leave `Notification/color*Bg` unset. Figma's `transparent` means "no tint", but in antd 6 these tokens paint the whole notice and made toasts see-through.
   - Links: KYC screens use `colorPrimaryText` for document names and versions (Figma), set as `colorLink` on the Button and Typography component tokens. Status tags are `variant="outlined"`. The required `*` sits after the label.
   - Publishing: GitHub Pages serves `main` from the root, which only works for v1. Before merging v2, decide how to publish the build: a GitHub Actions workflow (the designer switches Pages to "GitHub Actions") or a built `docs/` folder (Pages source `/docs`).
 
@@ -41,11 +42,16 @@ Portfolio prototype for a Senior Product Designer job search. The designer speak
 3. **Manage Document Types drawer**: filter All/Corporate/Individual/Inactive + search; in-use types are checked and disabled (tooltip); inactive types disabled (tooltip); Create New / Update modal (duplicate-name check) → update warning → toast; Update applies to the table.
 4. **Review Document modal** (open by clicking a document type name in the table): PDF-like viewer (page, zoom, fit, rotate), Verify / Reject (reason required). After a decision it moves to the next document waiting for review; Previous / Next for manual navigation.
 5. **View Document Type** (read-only) from document names inside the Request Information drawer.
+6. **Cases tab** (Figma "02 · Cases (KYB)"): Related KYC Cases table with filters (Party Type, Nationality/Country of Origin, KYC Status, Risk Level), row selection, Request eKYC (individuals with an email only; others are skipped and the toast says so), Request Information (ticked parties prefill contacts and shareholders). Empty state "No Related Party".
+7. **Related party KYC pages** (Figma "03 · KYC — Individual", "04 · KYC — Corporate shareholder"), opened from a party name; breadcrumb Overall › shareholder › person. Individual: profile + risk, sanction screening (PEP, Sanctions, Adverse Media), eKYC card (Resend, disabled without an email), its own Document Requirements. Corporate shareholder: Cases (its UBOs and representatives) and Document tabs. Pages have a URL hash (`#/party/<id>/<tab>`), so the browser Back button works.
 
 ## Domain model (important)
 - A **document type is a drawer on a shelf**; every submitted document is a **version** stored in it, including the latest. Expanding a row lists all versions, newest first, the newest labelled **Latest**.
 - A document type name is clickable **only when there is a submitted document to review** (Pending Review, Rejected, Verified). Not Requested, Submission Pending and Submission Delayed show the name as plain black text: no hover, no click. Previous / Next skip those.
 - Re-requesting a document keeps the old submission as a version.
+- **Every party has its own document requirements** (entity, each corporate shareholder, each individual). State is kept per party in `state.tsx`; the table, Request Information, Manage Document Types and Review always act on the party whose page is open. Individuals get Individual document types ("Personal Documents"); the entity and corporate shareholders get Corporate ones.
+- Related parties live in `src/data/parties.ts` and are the same people everywhere (Cases table, Request Information contacts and shareholders).
+- In the Cases table the **Email cell shows the request status** (Submission Pending / Delayed) when a party has no email yet, as in Figma.
 
 ## Interaction rules from the designer's feedback
 - Keep motion **subtle and calm**. No bouncing, scaling or flashing.

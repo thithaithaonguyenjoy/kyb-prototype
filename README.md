@@ -15,7 +15,8 @@ npm run build      # production build in dist/
 ## Test
 With `npm run build && npx vite preview` running:
 ```bash
-python3 tests/flows.py   # Playwright, walks through all five flows
+python3 tests/flows.py   # Playwright, walks through the document flows
+python3 tests/cases.py   # Cases tab and related party pages
 ```
 
 ## Structure
@@ -24,10 +25,11 @@ src/
   theme/aptvise.ts      Aptvise → antd theme (global + component tokens from Figma)
   theme/motion.css      calm motion: fades only, no bounce, no scale
   data/model.ts         sample data and domain model (document types, versions)
+  data/parties.ts       related parties and their own document requirements
   state.tsx             shared prototype state
-  components/           CalmSelect, CalmList, StatusTag, DocViewer
+  components/           CalmSelect, CalmList, StatusTag, DocViewer, OverviewCards
   flows/                DocumentTable, RequestDrawer, ManageDrawer, DocTypeModal,
-                        ReviewModal, RejectionReasonModal
+                        ReviewModal, RejectionReasonModal, CasesTable, PartyPage
 legacy/index.html       v1.0 prototype
 ```
 
@@ -37,6 +39,8 @@ legacy/index.html       v1.0 prototype
 - **Manage Document Types** drawer: filter, search, create, update
 - **Review Document**: document viewer with Verify / Reject and next-document navigation
 - **View Document Type**: read-only, from document names in Request Information
+- **Cases tab**: Related KYC Cases with filters, eKYC request and Request Information
+- **Related party KYC pages**: individuals (eKYC, documents) and corporate shareholders (their own cases and documents)
 
 ## Design sources
 Designed in Figma with the Aptvise design system and its sublibrary. See `CLAUDE.md` for links, tokens, the domain model and interaction rules.
