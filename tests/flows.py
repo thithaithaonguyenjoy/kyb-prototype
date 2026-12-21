@@ -49,7 +49,7 @@ with sync_playwright() as p:
     names=pg.locator('.picker').first.locator('.picked-row').all_inner_texts()
     check('prefill from selection', len(names)==2 and 'Register of directors' in names[0])
     # nested drawer same width
-    pg.get_by_role('button',name='Choose documents for ABCD LP').click(); pg.wait_for_timeout(500)
+    pg.get_by_role('button',name='Choose documents for Conroy LLC').click(); pg.wait_for_timeout(500)
     ws=pg.locator('.ant-drawer-content-wrapper').evaluate_all('es=>es.map(e=>Math.round(e.getBoundingClientRect().width))')
     check('nested drawer same width %s'%ws, len(set(ws))==1 and ws[0]==736)
     pg.screenshot(path=S+'11-nested.png')
