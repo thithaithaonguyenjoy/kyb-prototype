@@ -6,6 +6,7 @@ import { useKyb } from '../state';
 import { StatusTag } from '../components/StatusTag';
 import { DocViewer, type ViewerAction } from '../components/DocViewer';
 import { WHY, fmt, hasDocs } from '../data/model';
+import { refKey, reviewQueue, reviewable, subOf, type DocRef } from '../data/logic';
 
 type RV = { id: string; vi?: number; zoom: number; page: number; rot: number; done?: boolean };
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,13 +35,15 @@ export function ReviewModal({ target, onClose }: { target: { id: string; vi?: nu
     setSwitching(false); setMoving(false);
   }, [target]);
 
-  const navList = rows.filter((r) => match(r) && hasDocs(r));
-  const pos = (id: string) => rows.findIndex((r) => r.id === id);
+  // everything that can be reviewed (older versions waiting for review included), in table order
+  const all = reviewable(rows);
+  const navList = all.filter((d) => match(rows.find((r) => r.id === d.id)!));
+  const pos = (d: DocRef) => all.findIndex((x) => refKey(x) === refKey(d));
   // previous / next in table order, even if the current one has just dropped out of the filter
   const neighbour = (dir: 1 | -1) => {
     if (!rv) return undefined;
-    const me = pos(rv.id);
-    const c = navList.filter((r) => (dir > 0 ? pos(r.id) > me : pos(r.id) < me));
+    const me = pos(rv);
+    const c = navList.filter((d) => (dir > 0 ? pos(d) > me : pos(d) < me));
     return dir > 0 ? c[0] : c[c.length - 1];
   };
 
@@ -64,37 +67,39 @@ export function ReviewModal({ target, onClose }: { target: { id: string; vi?: nu
     const nx = neighbour(dir);
     if (!nx) return;
     setSwitching(true);
-    await swapTo({ id: nx.id, zoom: rv.zoom, page: 1, rot: 0 });
+    await swapTo({ id: nx.id, vi: nx.vi, zoom: rv.zoom, page: 1, rot: 0 });
     setSwitching(false);
   };
 
   /** After Verify / Reject: wait ~1.2s, then move to the next document waiting for review. */
-  const afterDecision = async (decidedId: string, nextRows: typeof rows) => {
+  const afterDecision = async (decided: DocRef, nextRows: typeof rows) => {
     setSwitching(true);
-    const list = nextRows.filter((r) => match(r) && hasDocs(r));
-    const p = (id: string) => nextRows.findIndex((r) => r.id === id);
-    const waiting = list.filter((r) => r.s === 'rev' && r.id !== decidedId);
-    const nx = waiting.find((r) => p(r.id) > p(decidedId)) || waiting[0];
+    const order = reviewable(nextRows);
+    const p = (d: DocRef) => order.findIndex((x) => refKey(x) === refKey(d));
+    const waiting = reviewQueue(nextRows).filter((d) => match(nextRows.find((r) => r.id === d.id)!));
+    const nx = waiting.find((d) => p(d) > p(decided)) || waiting[0];
     if (!nx) { setRv((x) => (x ? { ...x, done: true } : x)); setSwitching(false); return; }
     setMoving(true);
     await wait(calm() ? 0 : 1200);
     setMoving(false);
     const cur = rvRef.current;
     if (!cur) { setSwitching(false); return; }
-    await swapTo({ id: nx.id, zoom: cur.zoom, page: 1, rot: 0 });
+    await swapTo({ id: nx.id, vi: nx.vi, zoom: cur.zoom, page: 1, rot: 0 });
     setSwitching(false);
   };
 
   const decide = (patch: { s: 'ok' | 'rej'; why?: string }) => {
     if (!rv) return;
-    const id = rv.id;
-    const next = rows.map((r) => (r.id === id ? { ...r, ...patch, rvb: 'You', rvo: fmt(new Date()) } : r));
+    const { id, vi } = rv;
+    const stamp = { ...patch, rvb: 'You', rvo: fmt(new Date()) };
+    // the latest submission or an older version, each reviewed on its own
+    const next = rows.map((r) => (r.id !== id ? r : vi === undefined ? { ...r, ...stamp } : { ...r, v: r.v.map((x, i) => (i === vi ? { ...x, ...stamp } : x)) }));
     k.setRows(next);
     k.setFresh([id]);
-    if (patch.s === 'ok') k.setPicked(k.picked.filter((x) => x !== id));
-    const name = typeOf(id).name;
+    if (patch.s === 'ok' && vi === undefined) k.setPicked(k.picked.filter((x) => x !== id));
+    const name = typeOf(id).name + (vi === undefined ? '' : ` (version ${rows.find((r) => r.id === id)!.v[vi].n})`);
     k.toast(patch.s === 'ok' ? 'Document Verified' : 'Document Rejected', `${name} has been ${patch.s === 'ok' ? 'verified' : 'rejected'}.`);
-    void afterDecision(id, next);
+    void afterDecision({ id, vi }, next);
   };
 
   const onPage = useCallback((p: number) => setRv((x) => (x && x.page !== p ? { ...x, page: p } : x)), []);
@@ -117,10 +122,11 @@ export function ReviewModal({ target, onClose }: { target: { id: string; vi?: nu
   let kind: 'info' | 'rej' | 'ok' | 'muted' = 'muted';
   let text: React.ReactNode = null;
   if (x && r) {
-    const older = latest ? r.v.length : 0;
+    const rejected = latest ? r.v.filter((v) => v.s === 'rej').length : 0;
+    const alsoWaiting = r.v.filter((v, i) => v.s === 'rev' && i !== rv?.vi).map((v) => v.n);
     if (x.s === 'rej') { kind = 'rej'; text = <><b>Rejected by {x.rvb && x.rvb !== '-' ? x.rvb : 'Vicky'} on {x.rvo && x.rvo !== '-' ? x.rvo : '-'}.</b> {x.why || WHY[0]}</>; }
     else if (x.s === 'ok') { kind = 'ok'; text = <b>Verified by {x.rvb} on {x.rvo}.</b>; }
-    else if (hasDocs(x)) { kind = 'info'; text = <><b>Waiting for your review.</b> This is version {n}{older ? `; ${older} earlier version${older > 1 ? 's were' : ' was'} rejected` : ''}.</>; }
+    else if (hasDocs(x)) { kind = 'info'; text = <><b>Waiting for your review.</b> This is version {n}{rejected ? `; ${rejected} earlier version${rejected > 1 ? 's were' : ' was'} rejected` : ''}.{alsoWaiting.length ? ` Version ${alsoWaiting.join(', ')} of this document ${alsoWaiting.length > 1 ? 'are' : 'is'} also waiting.` : ''}</>; }
     else { kind = 'muted'; text = <><b>Waiting for the client.</b> No new file has been submitted for this document yet.</>; }
     if (rv?.done) text = <>{text} <b>All caught up</b>: nothing else is waiting for review.</>;
   }
@@ -131,8 +137,8 @@ export function ReviewModal({ target, onClose }: { target: { id: string; vi?: nu
     muted: { bg: token.colorBgLayout, bd: token.colorBorderSecondary, ic: token.colorTextDescription },
   }[kind];
 
-  const left = navList.filter((row) => row.s === 'rev').length;
-  const canDecide = latest && x?.s === 'rev';
+  const left = navList.filter((d) => subOf(rows, d)?.s === 'rev').length;
+  const canDecide = x?.s === 'rev';
 
   return (
     <>

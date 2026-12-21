@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type SetStateAction } from 'react';
 import { App } from 'antd';
-import { catalog0, rows0, WHY, hasDocs, type DocType, type Row } from './data/model';
+import { catalog0, rows0, hasDocs, type DocType, type Row } from './data/model';
 import { ENTITY_ID, PARTIES, cases0, partyOf, partyRows0, type Party } from './data/parties';
 import { autoDelay, canRequestEkyc, checklist, docStatus, isFiltering, kycStatus, matchDocFilters, noDocFilters, riskOf, type CaseState, type Ctx, type DocFilters } from './data/logic';
 import { rel, today } from './data/dates';
@@ -27,8 +27,8 @@ export function applyRequest(rows: Row[], ids: string[], dl: string): Row[] {
     let r = next.find((x) => x.id === id);
     if (!r) { r = { id, s: 'none', by: '-', on: '-', dl: '-', ro: '-', rb: '-', rvb: '-', rvo: '-', v: [] }; next.push(r); }
     if (hasDocs(r)) {
-      r.v.unshift({ n: r.v.length + 1, s: r.s === 'ok' ? 'ok' : 'rej', by: r.by, on: r.on, dl: r.dl, ro: r.ro, rb: r.rb,
-        rvb: r.rvb === '-' ? 'Vicky' : r.rvb, rvo: r.rvo === '-' ? now : r.rvo, why: r.why || WHY[1] });
+      // the old submission keeps its own status; one never reviewed stays Pending Review in the queue
+      r.v.unshift({ n: r.v.length + 1, s: r.s, by: r.by, on: r.on, dl: r.dl, ro: r.ro, rb: r.rb, rvb: r.rvb, rvo: r.rvo, why: r.why });
     }
     Object.assign(r, { s: 'pend', dl, ro: now, rb: 'You', by: '-', on: '-', rvb: '-', rvo: '-', why: undefined });
   });

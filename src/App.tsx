@@ -12,6 +12,7 @@ import { ENTITY_ID } from './data/parties';
 import { RequestDrawer } from './flows/RequestDrawer';
 import { ManageDrawer } from './flows/ManageDrawer';
 import { DocTypeModal, type DocTypeModalState } from './flows/DocTypeModal';
+import { UploadModal } from './flows/UploadModal';
 import { ReviewModal } from './flows/ReviewModal';
 import { RejectionReasonModal } from './flows/RejectionReasonModal';
 
@@ -20,6 +21,7 @@ export default function App() {
   const { token } = theme.useToken();
   const [requestOpen, setRequestOpen] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
+  const [uploadOpen, setUploadOpen] = useState(false);
   const [review, setReview] = useState<{ id: string; vi?: number } | null>(null);
   const [reason, setReason] = useState<{ id: string; vi?: number } | null>(null);
   const [docType, setDocType] = useState<DocTypeModalState | null>(null);
@@ -29,6 +31,7 @@ export default function App() {
     onReason: (id: string, vi?: number) => setReason({ id, vi }),
     onManage: () => setManageOpen(true),
     onRequest: () => setRequestOpen(true),
+    onUpload: () => setUploadOpen(true),
   };
 
   return (
@@ -112,6 +115,7 @@ export default function App() {
       <RequestDrawer open={requestOpen} onClose={() => setRequestOpen(false)} onViewDocType={(id) => setDocType({ id, view: true })} />
       <ManageDrawer open={manageOpen} onClose={() => setManageOpen(false)} onEdit={(s) => setDocType(s)} docTypeOpen={!!docType} />
       <DocTypeModal state={docType} onClose={() => setDocType(null)} />
+      <UploadModal open={uploadOpen} onClose={() => setUploadOpen(false)} />
       <ReviewModal target={review} onClose={() => setReview(null)} />
       <RejectionReasonModal target={reason} onClose={() => setReason(null)} />
     </>

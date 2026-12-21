@@ -20,11 +20,12 @@ type Rec = {
   children?: Rec[];
 };
 
-export function DocumentTable({ onReview, onReason, onManage, onRequest }: {
+export function DocumentTable({ onReview, onReason, onManage, onRequest, onUpload }: {
   onReview: (id: string, vi?: number) => void;
   onReason: (id: string, vi?: number) => void;
   onManage: () => void;
   onRequest: () => void;
+  onUpload: () => void;
 }) {
   const k = useKyb();
   const { token } = theme.useToken();
@@ -121,7 +122,7 @@ export function DocumentTable({ onReview, onReason, onManage, onRequest }: {
         picked={picked.length}
         actions={<>
           <Button color="primary" variant="filled" icon={<FileCog size={16} />} onClick={onManage}>Manage Document Types</Button>
-          <Button color="primary" variant="filled" icon={<Upload size={16} />}>Upload Documents</Button>
+          <Button color="primary" variant="filled" icon={<Upload size={16} />} onClick={onUpload}>Upload Documents</Button>
           <Button color="primary" variant="filled" icon={<Send size={16} />} onClick={onRequest}>Request Information</Button>
         </>}
       />
