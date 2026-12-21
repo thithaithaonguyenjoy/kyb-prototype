@@ -166,3 +166,20 @@ body { margin: 0; -webkit-font-smoothing: antialiased; }
 .cases-table .cell-icon svg { vertical-align: -3px; }
 .cases-table .cell-link.is-nested { padding-inline-start: 12px; }
 .ant-breadcrumb li { display: inline-flex; align-items: center; }
+
+/* Upload Documents (Figma "OV · Upload document"): padding 20/24, radius 12, header 8 + gap 16, footer 16 + 20 */
+.upload-modal .ant-modal-container { padding: 20px 24px; border-radius: 12px; }
+.upload-modal .ant-modal-header { margin-bottom: 24px; }
+.upload-modal .ant-modal-footer { margin-top: 36px; }
+.upload-dragger { height: 260px; }
+.upload-dragger .ant-upload-btn { padding: 16px !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; }
+.upload-dragger svg { margin-bottom: 16px; }
+.upload-text { margin: 0 0 4px; font-size: 16px; line-height: 24px; color: #4b5563; }
+.upload-browse { color: #3730a3; font-weight: 500; }
+.upload-hint { margin: 0; font-size: 14px; line-height: 22px; color: #6b7280; }
+.upload-list { display: flex; flex-direction: column; gap: 8px; }
+.upload-row { min-height: 32px; }
+.upload-name { flex: 1; min-width: 0; padding: 0 8px; display: flex; }
+.upload-name .ant-typography { max-width: 100%; }
+.upload-remove.ant-btn { width: 24px; height: 24px; min-width: 24px; color: #6b7280; }
+.upload-problem { width: 200px; padding-inline: 11px; flex: none; }

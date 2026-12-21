@@ -122,3 +122,38 @@ export const matchCaseFilters = (f: CaseFilters) =>
   (p: Pick<Party, 'type' | 'country'> & { kyc: KycStatus; risk?: Risk }) =>
     passes(f.type, p.type) && passes(f.country, p.country.name) &&
     passes(f.kyc, KYC_LABEL[p.kyc]) && passes(f.risk, p.risk && RISK_LABEL[p.risk]);
+
+// ------------------------------------------------------------------ upload documents
+/**
+ * Upload Documents (account manager uploads files on the client's behalf, e.g. received by email).
+ * - Accepted files: PDF, PNG or JPG, up to 10 MB each. Other files stay in the list with the reason and are not uploaded.
+ * - Each file needs a document type of this party. Verified types are locked (as in the table), and one type takes one file.
+ * - Upload is enabled once there is at least one accepted file and every accepted file has a type.
+ * - Uploading makes the file the latest version of its type, waiting for review (Pending Review, submitted by You).
+ *   An earlier submission stays in the drawer as an older version.
+ */
+export const UPLOAD_EXT = ['pdf', 'png', 'jpg', 'jpeg'];
+export const UPLOAD_MAX = 10 * 1024 * 1024;
+export type UploadProblem = 'format' | 'size' | null;
+export function uploadProblem(f: { name: string; size: number }): UploadProblem {
+  const ext = f.name.split('.').pop()?.toLowerCase() ?? '';
+  if (!UPLOAD_EXT.includes(ext)) return 'format';
+  return f.size > UPLOAD_MAX ? 'size' : null;
+}
+export const canUploadTo = (r: Row) => r.s !== 'ok';
+export interface UploadItem { uid: string; name: string; size: number; type?: string }
+export const uploadReady = (items: UploadItem[]) => {
+  const ok = items.filter((i) => !uploadProblem(i));
+  return ok.length > 0 && ok.every((i) => !!i.type);
+};
+export const REPLACED = 'Replaced by a newer version before it was reviewed.';
+export function applyUpload(rows: Row[], typeIds: string[], on: string): Row[] {
+  return rows.map((r) => {
+    if (!typeIds.includes(r.id) || !canUploadTo(r)) return r;
+    const v = [...r.v];
+    if (r.s === 'rev' || r.s === 'rej')
+      v.unshift({ n: v.length + 1, s: 'rej', by: r.by, on: r.on, dl: r.dl, ro: r.ro, rb: r.rb,
+        rvb: r.s === 'rej' ? r.rvb : '-', rvo: r.s === 'rej' ? r.rvo : '-', why: r.s === 'rej' ? r.why : REPLACED });
+    return { ...r, v, s: 'rev', by: 'You', on, rvb: '-', rvo: '-', why: undefined };
+  });
+}
