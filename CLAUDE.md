@@ -78,5 +78,6 @@ All statuses are derived in `src/data/logic.ts` from the stored documents and ca
 - Review modal: the note under the header **stays in place and only changes colour and text**, and its height **hugs the text**. When switching documents only the document page fades (out 280ms, in 420ms); header, note and viewer frame stay. After Verify/Reject wait ~1.2s before switching.
 - Toast = Notification component: 384px wide, padding 20/24, radius 8, 24px circle-check icon, 16/24 medium title with a close button, 14/22 description, bottom-left 24px.
 - Vertical spacing between form fields is equal (20px); textarea counters sit inside the field, bottom-right, like the input counter.
+- **Filters**: selecting every option of a filter dropdown resets it to the default (empty, placeholder shown, no "Clear filters"), the same as selecting nothing. Filter rules live in `src/data/logic.ts` (`pickFilter`, `matchDocFilters`, `matchCaseFilters`).
 - Long text in table cells (emails) never spills into the next column: `ellipsis` plus a tooltip with the full text.
 - **Match the Figma design and the Sublib components exactly**: read values with `get_design_context` (and the Sublib file for component variants such as the status tags), then compare screenshots side by side at 1440×900.

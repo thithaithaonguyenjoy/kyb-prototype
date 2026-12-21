@@ -6,6 +6,7 @@ import { useKyb } from '../state';
 import { CalmSelect } from '../components/CalmSelect';
 import { StatusTag } from '../components/StatusTag';
 import { STATUS_LABEL, hasDocs, type Row, type Submission } from '../data/model';
+import { noDocFilters, pickFilter } from '../data/logic';
 
 type Rec = {
   key: string;
@@ -99,7 +100,8 @@ export function DocumentTable({ onReview, onReason, onManage, onRequest }: {
         aria-labelledby={`fl-${key}`}
         placeholder="Please Select"
         value={filters[key]}
-        onChange={(v) => { setFresh([]); setFilters({ ...filters, [key]: v }); }}
+        // selecting every option resets the filter (logic.ts pickFilter)
+        onChange={(v) => { setFresh([]); setFilters({ ...filters, [key]: pickFilter(v, options) }); }}
         options={options.map((o) => ({ value: o, label: o }))}
         maxTagCount={filters[key].length > 2 ? 1 : 2}
         maxTagPlaceholder={(o) => `+${o.length}`}
@@ -127,7 +129,7 @@ export function DocumentTable({ onReview, onReason, onManage, onRequest }: {
         {filterSelect('Status', 's', Object.values(STATUS_LABEL))}
         {filterSelect('Submitted By', 'by', uniq('by'))}
         {filterSelect('Requested By', 'rb', uniq('rb'))}
-        {filtering && <Button type="link" onClick={() => setFilters({ s: [], by: [], rb: [] })}>Clear filters</Button>}
+        {filtering && <Button type="link" onClick={() => setFilters(noDocFilters())}>Clear filters</Button>}
       </Flex>
       <Table<Rec>
         className="doc-table"
@@ -166,7 +168,7 @@ export function DocumentTable({ onReview, onReason, onManage, onRequest }: {
           emptyText: (
             <span style={{ color: token.colorTextDescription }}>
               No documents match these filters.{' '}
-              <Button type="link" style={{ padding: 0 }} onClick={() => setFilters({ s: [], by: [], rb: [] })}>Clear filters</Button>
+              <Button type="link" style={{ padding: 0 }} onClick={() => setFilters(noDocFilters())}>Clear filters</Button>
             </span>
           ),
         }}

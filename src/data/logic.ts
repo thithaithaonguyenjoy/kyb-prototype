@@ -3,8 +3,8 @@
  * derived here from the stored state, so the Cases table, the KYC pages and the checklist
  * always agree.
  */
-import type { Row, Status } from './model';
-import { PARTIES, type KycStatus, type Party, type Risk } from './parties';
+import { STATUS_LABEL, type Row, type Status } from './model';
+import { KYC_LABEL, PARTIES, RISK_LABEL, type KycStatus, type Party, type Risk } from './parties';
 import { parseDate, startOfToday } from './dates';
 
 // ------------------------------------------------------------------ documents
@@ -97,3 +97,28 @@ export function checklist(c: Ctx, id: string, party?: Party) {
     'Risk Assessment': riskOf(c, id) !== undefined,
   };
 }
+
+// ------------------------------------------------------------------ filters
+/**
+ * Filters (Document Requirements and Related KYC Cases). An empty filter shows everything.
+ * Selecting **every** option of a filter means the same thing, so it resets to the default:
+ * the filter is cleared, as if nothing had been selected.
+ */
+export const pickFilter = (picked: string[], options: string[]) =>
+  options.length > 0 && options.every((o) => picked.includes(o)) ? [] : picked;
+const passes = (picked: string[], value?: string) => !picked.length || (value !== undefined && picked.includes(value));
+export const isFiltering = (f: object) => Object.values(f).some((x: string[]) => x.length > 0);
+
+/** Document Requirements: Status, Submitted By, Requested By. */
+export interface DocFilters { s: string[]; by: string[]; rb: string[] }
+export const noDocFilters = (): DocFilters => ({ s: [], by: [], rb: [] });
+export const matchDocFilters = (f: DocFilters) => (r: Row) =>
+  passes(f.s, STATUS_LABEL[r.s]) && passes(f.by, r.by) && passes(f.rb, r.rb);
+
+/** Related KYC Cases: Party Type, Nationality/Country of Origin, KYC Status, Risk Level. */
+export interface CaseFilters { type: string[]; country: string[]; kyc: string[]; risk: string[] }
+export const noCaseFilters = (): CaseFilters => ({ type: [], country: [], kyc: [], risk: [] });
+export const matchCaseFilters = (f: CaseFilters) =>
+  (p: Pick<Party, 'type' | 'country'> & { kyc: KycStatus; risk?: Risk }) =>
+    passes(f.type, p.type) && passes(f.country, p.country.name) &&
+    passes(f.kyc, KYC_LABEL[p.kyc]) && passes(f.risk, p.risk && RISK_LABEL[p.risk]);

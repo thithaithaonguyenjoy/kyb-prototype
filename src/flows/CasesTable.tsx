@@ -5,6 +5,7 @@ import { useKyb } from '../state';
 import { CalmSelect } from '../components/CalmSelect';
 import { ExpandButton, FilterItem, SectionHeader } from '../components/Section';
 import { KYC_LABEL, RISK_LABEL, childrenOf, type KycStatus, type Party, type Risk } from '../data/parties';
+import { isFiltering, matchCaseFilters, noCaseFilters, pickFilter, type CaseFilters } from '../data/logic';
 
 // Sublib "[Status] KYC status", "[Status] Risk Assessment" and "[Status] Email collect"
 const KYC_COLOR: Record<KycStatus, string | undefined> = {
@@ -18,8 +19,8 @@ const EmailCollectTag = ({ s }: { s: 'pend' | 'delay' }) => (
   <Tag variant="outlined" color={s === 'pend' ? 'purple' : 'warning'}>{s === 'pend' ? 'Submission Pending' : 'Submission Delayed'}</Tag>
 );
 
-type F = { type: string[]; country: string[]; kyc: string[]; risk: string[] };
-const noF = (): F => ({ type: [], country: [], kyc: [], risk: [] });
+type F = CaseFilters;
+const noF = noCaseFilters;
 
 /** One row: the party plus everything derived from its documents and case state. */
 type CaseRow = Party & {
@@ -49,13 +50,9 @@ export function CasesTable({ owner, onRequest }: { owner: string; onRequest: () 
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [owner, k.cases, k.kycOf, k.riskFor]);
   const [f, setF] = useState<F>(noF);
-  const filtering = Object.values(f).some((x) => x.length);
-
-  const visible = all.filter((p) =>
-    (!f.type.length || f.type.includes(p.type)) &&
-    (!f.country.length || f.country.includes(p.country.name)) &&
-    (!f.kyc.length || f.kyc.includes(KYC_LABEL[p.kyc])) &&
-    (!f.risk.length || (p.risk && f.risk.includes(RISK_LABEL[p.risk]))));
+  const filtering = isFiltering(f);
+  // filter rules live in logic.ts (matchCaseFilters, pickFilter)
+  const visible = all.filter(matchCaseFilters(f));
 
   const dash = (v?: string) => v || '-';
   const columns: TableColumnsType<CaseRow> = [
@@ -107,7 +104,8 @@ export function CasesTable({ owner, onRequest }: { owner: string; onRequest: () 
         aria-labelledby={`cf-${key}`}
         placeholder="Please Select"
         value={f[key]}
-        onChange={(v) => setF({ ...f, [key]: v })}
+        // selecting every option resets the filter (logic.ts pickFilter)
+        onChange={(v) => setF({ ...f, [key]: pickFilter(v, options.map((o) => o.value)) })}
         options={options}
         maxTagCount={1}
         maxTagPlaceholder={(o) => `+${o.length}`}
