@@ -1,11 +1,16 @@
 import { useState } from 'react';
-import { Button, Card, Flex, Layout, Tabs, Typography, theme } from 'antd';
+import { Button, Flex, Layout, Tabs, Typography, theme } from 'antd';
 import {
-  ApartmentOutlined, ArrowLeftOutlined, CheckSquareOutlined, EllipsisOutlined, FileTextOutlined,
+  ApartmentOutlined, ArrowLeftOutlined, EllipsisOutlined, FileTextOutlined,
   LogoutOutlined, MenuFoldOutlined, SettingOutlined,
 } from '@ant-design/icons';
 import { useKyb } from './state';
 import { DocumentTable } from './flows/DocumentTable';
+import { CasesTable } from './flows/CasesTable';
+import { PartyPage } from './flows/PartyPage';
+import { OverviewCards } from './components/OverviewCards';
+import { SimulateMenu } from './components/SimulateMenu';
+import { ENTITY_ID } from './data/parties';
 import { RequestDrawer } from './flows/RequestDrawer';
 import { ManageDrawer } from './flows/ManageDrawer';
 import { DocTypeModal, type DocTypeModalState } from './flows/DocTypeModal';
@@ -21,12 +26,19 @@ export default function App() {
   const [reason, setReason] = useState<{ id: string; vi?: number } | null>(null);
   const [docType, setDocType] = useState<DocTypeModalState | null>(null);
 
+  const table = {
+    onReview: (id: string, vi?: number) => setReview({ id, vi }),
+    onReason: (id: string, vi?: number) => setReason({ id, vi }),
+    onManage: () => setManageOpen(true),
+    onRequest: () => setRequestOpen(true),
+  };
+
   return (
     <>
       <div className="strip">
         <b>Aptvise KYB · Entity documents</b>
-        <span>Interactive prototype with sample data. Try “Manage Document Types” and “Request Information” in Document Requirements.</span>
-        <Button ghost size="middle" className="strip-reset" onClick={k.reset}>Reset prototype</Button>
+        <span>Interactive prototype with sample data. Use “Simulate” to play the client, Didit and the AML provider.</span>
+        <span className="strip-actions"><SimulateMenu /><Button ghost size="middle" onClick={k.reset}>Reset prototype</Button></span>
       </div>
       <Layout style={{ minHeight: 'calc(100vh - 41px)' }}>
         <Layout.Sider width={72} theme="light" className="side">
@@ -60,28 +72,23 @@ export default function App() {
             />
           </header>
           <Layout.Content style={{ padding: '20px 24px 48px' }}>
-            <Flex vertical gap={16}>
-              <Typography.Title level={4} style={{ margin: 0 }}>Overall</Typography.Title>
-              <div className="cards">
-                <Card size="small" title="Completion checklist" variant="borderless">
-                  <Flex wrap gap="8px 24px" style={{ color: token.colorPrimary }}>
-                    {['Review Document', 'KYC', 'AML Screening', 'Risk Assessment'].map((t) => (
-                      <span key={t}><CheckSquareOutlined /> {t}</span>
-                    ))}
-                  </Flex>
-                </Card>
-                <Card size="small" title="Sanction screening" variant="borderless">
-                  <Typography.Text type="secondary">{k.screenNote}</Typography.Text>
-                </Card>
-              </div>
-              <Tabs defaultActiveKey="docs" tabBarStyle={{ margin: 0 }} items={[{ key: 'cases', label: 'Cases' }, { key: 'docs', label: 'Documents' }]} />
-              <DocumentTable
-                onReview={(id, vi) => setReview({ id, vi })}
-                onReason={(id, vi) => setReason({ id, vi })}
-                onManage={() => setManageOpen(true)}
-                onRequest={() => setRequestOpen(true)}
-              />
-            </Flex>
+            {k.party === ENTITY_ID ? (
+              <Flex vertical gap={16}>
+                <Typography.Title level={4} style={{ margin: 0 }}>Overall</Typography.Title>
+                <OverviewCards />
+                <Tabs
+                  activeKey={k.view.tab}
+                  onChange={(t) => k.go({ tab: t as 'cases' | 'docs' })}
+                  tabBarStyle={{ margin: 0 }}
+                  items={[{ key: 'cases', label: 'Cases' }, { key: 'docs', label: 'Documents' }]}
+                />
+                {k.view.tab === 'cases'
+                  ? <CasesTable owner={ENTITY_ID} onRequest={() => setRequestOpen(true)} />
+                  : <DocumentTable {...table} />}
+              </Flex>
+            ) : (
+              <PartyPage key={k.party} table={table} onRequest={() => setRequestOpen(true)} />
+            )}
           </Layout.Content>
         </Layout>
       </Layout>

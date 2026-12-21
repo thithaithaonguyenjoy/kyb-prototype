@@ -9,12 +9,17 @@ import { useKyb } from '../state';
 import { CalmSelect } from '../components/CalmSelect';
 import { CalmList } from '../components/CalmList';
 import { DRAWER_WIDTH } from '../theme/aptvise';
-import { CONTACTS, CORPS, CORP_DOCS, WHY, fmt, hasDocs, type Row } from '../data/model';
+import { CORP_DOCS, fmt } from '../data/model';
+import { ENTITY_ID, PARTIES, childrenOf, partyOf } from '../data/parties';
+
+// related parties of the entity, the same people as in the Cases tab
+const CONTACTS = childrenOf(ENTITY_ID).filter((p) => p.type === 'Individual').map((p) => ({ id: p.id, name: p.name, d: p.position, e: p.email }));
+const CORPS = childrenOf(ENTITY_ID).filter((p) => p.type === 'Corporate').map((p) => ({ id: p.id, name: p.name, d: p.uen ?? '' }));
 
 type ListKey = 'docs' | 'contacts' | 'corps';
 type Sel = Record<ListKey, string[]>;
-const initialSel = (): Sel => ({ docs: ['sof', 'lit', 'poa'], contacts: ['me', 'ab', 'dk', 'pn'], corps: ['abcd', 'conroy'] });
-const initialCorpDocs = (): Record<string, string[]> => ({ abcd: ['acra', 'coi', 'rom'], conroy: ['acra', 'coi'], gmk: ['acra'] });
+const initialSel = (): Sel => ({ docs: ['sof', 'lit', 'poa'], contacts: ['ira', 'zachary', 'nick'], corps: ['conroy'] });
+const initialCorpDocs = (): Record<string, string[]> => ({ conroy: ['acra', 'coi', 'rom'], gmk: ['acra', 'coi'] });
 
 export function RequestDrawer({ open, onClose, onViewDocType }: {
   open: boolean;
@@ -23,11 +28,19 @@ export function RequestDrawer({ open, onClose, onViewDocType }: {
 }) {
   const k = useKyb();
   const { token } = theme.useToken();
-  const { catalog, picked, typeOf } = k;
+  const { catalog, picked, typeOf, party, partyInfo } = k;
+  // the entity's request covers its related parties; a related party's request covers only its own documents
+  const isEntity = party === ENTITY_ID;
+  const partyType = partyInfo?.type ?? 'Corporate';
+  const owner = partyInfo?.name ?? 'Athr Corporate Services PTE. LTD.';
+  const recipients = isEntity
+    ? CONTACTS.filter((c) => c.e)
+    : (partyInfo?.type === 'Individual' ? [partyInfo] : PARTIES.filter((p) => p.parent === party))
+        .filter((p) => p.email).map((p) => ({ id: p.id, name: p.name, d: p.position, e: p.email }));
 
-  const docItems = useMemo(() => catalog.filter((t) => t.active && t.party === 'Corporate'), [catalog]);
+  const docItems = useMemo(() => catalog.filter((t) => t.active && t.party === partyType), [catalog, partyType]);
   const LISTS = {
-    docs: { label: 'Business Documents', ph: 'Select document type', items: docItems.map((t) => ({ id: t.id, name: t.name, d: t.d })), of: false },
+    docs: { label: partyType === 'Individual' ? 'Personal Documents' : 'Business Documents', ph: 'Select document type', items: docItems.map((t) => ({ id: t.id, name: t.name, d: t.d })), of: false },
     contacts: { label: 'Related Individual Contacts', ph: 'Select individual', items: CONTACTS, of: true },
     corps: { label: 'Corporate Shareholders', ph: 'Select shareholder', items: CORPS, of: true },
   } as const;
@@ -55,10 +68,17 @@ export function RequestDrawer({ open, onClose, onViewDocType }: {
     const s = initialSel();
     const pre = picked.filter((id) => docItems.some((t) => t.id === id));
     if (pre.length) s.docs = pre;
+    if (!isEntity) { s.docs = pre.length ? pre : docItems.slice(0, 1).map((t) => t.id); s.contacts = []; s.corps = []; }
+    // parties ticked in the Cases tab prefill contacts and shareholders
+    const cases = k.casePicked.map((id) => partyOf(id)).filter((p) => p && !p.parent);
+    if (isEntity && cases.length) {
+      s.contacts = cases.filter((p) => p!.type === 'Individual').map((p) => p!.id);
+      s.corps = cases.filter((p) => p!.type === 'Corporate').map((p) => p!.id);
+    }
     setSel(s);
     setCorpDocs(initialCorpDocs());
     setName(''); setDesc(''); setDeadline(dayjs().add(14, 'day')); setMail(true);
-    setRecipient(CONTACTS.find((c) => c.id === s.contacts[0])?.e);
+    setRecipient((recipients.find((c) => s.contacts.includes(c.id)) ?? recipients[0])?.e);
     setTried(false); setDirty(false); setCreating(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -85,26 +105,20 @@ export function RequestDrawer({ open, onClose, onViewDocType }: {
     }
     setCreating(true);
     window.setTimeout(() => {
-      const dl = fmt(deadline.toDate()), now = fmt(new Date());
-      // re-requesting keeps the old submission as a version
-      k.setRows((rows) => {
-        const next: Row[] = rows.map((r) => ({ ...r, v: [...r.v] }));
-        sel.docs.forEach((id) => {
-          let r = next.find((x) => x.id === id);
-          if (!r) { r = { id, s: 'none', by: '-', on: '-', dl: '-', ro: '-', rb: '-', rvb: '-', rvo: '-', v: [] }; next.push(r); }
-          if (hasDocs(r)) {
-            r.v.unshift({ n: r.v.length + 1, s: r.s === 'ok' ? 'ok' : 'rej', by: r.by, on: r.on, dl: r.dl, ro: r.ro, rb: r.rb,
-              rvb: r.rvb === '-' ? 'Vicky' : r.rvb, rvo: r.rvo === '-' ? now : r.rvo, why: r.why || WHY[1] });
-          }
-          Object.assign(r, { s: 'pend', dl, ro: now, rb: 'You', by: '-', on: '-', rvb: '-', rvo: '-' });
-        });
-        return next;
-      });
+      const dl = fmt(deadline.toDate());
+      // documents → Submission Pending for this party, the ticked contacts (their documents not
+      // requested yet) and the ticked corporate shareholders (the documents chosen for each)
+      const byParty: Record<string, string[]> = { [party]: sel.docs };
+      if (isEntity) {
+        sel.contacts.forEach((id) => { byParty[id] = k.docsOf(id).filter((r) => r.s === 'none').map((r) => r.id); });
+        sel.corps.forEach((id) => { byParty[id] = corpDocs[id] || []; });
+      }
+      k.requestDocs(byParty, dl);
       k.setFresh([...sel.docs]);
       k.setPicked([]);
-      k.setScreenNote(sel.corps.length
-        ? `AML screening started for this entity and ${sel.corps.length} corporate shareholder${sel.corps.length > 1 ? 's' : ''}`
-        : 'AML screening started for this entity');
+      k.setCasePicked([]);
+      // AML screening runs for this entity and the corporate shareholders in the request
+      k.runAml(isEntity ? [ENTITY_ID, ...sel.corps] : [party]);
       const s = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'request';
       setCreating(false);
       onClose();
@@ -210,16 +224,16 @@ export function RequestDrawer({ open, onClose, onViewDocType }: {
         size={DRAWER_WIDTH}
         closable={{ placement: 'end' }}
         onClose={() => close()}
-        title={<><div>Request Information</div><Typography.Text type="secondary" style={{ fontWeight: 400 }}>Athr Corporate Services PTE. LTD.</Typography.Text></>}
+        title={<><div>Request Information</div><Typography.Text type="secondary" style={{ fontWeight: 400 }}>{owner}</Typography.Text></>}
         footer={<Flex justify="flex-end" gap={8}><Button onClick={() => close()}>Cancel</Button><Button type="primary" loading={creating} onClick={create}>{creating ? 'Creating…' : 'Create Request'}</Button></Flex>}
       >
         <Flex vertical gap={24}>
-          <Alert type="info" showIcon title="Automatic AML screening for this entity and all its corporate shareholders (if any selected) will be triggered as soon as the request is sent." />
+          <Alert type="info" showIcon title={isEntity ? 'Automatic AML screening for this entity and all its corporate shareholders (if any selected) will be triggered as soon as the request is sent.' : `Automatic AML screening for ${owner} will be triggered as soon as the request is sent.`} />
 
           <section>
             <Typography.Title level={5} style={{ marginTop: 0, marginBottom: 16 }}>1. Select Requirements</Typography.Title>
             {tried && noReq && <Alert type="error" showIcon style={{ marginBottom: 16 }} title="Select at least one business document or corporate shareholder to request." />}
-            {(['docs', 'contacts', 'corps'] as const).map(picker)}
+            {(isEntity ? (['docs', 'contacts', 'corps'] as const) : (['docs'] as const)).map(picker)}
           </section>
 
           <section>
@@ -251,7 +265,7 @@ export function RequestDrawer({ open, onClose, onViewDocType }: {
                 <ArrowRightOutlined className="delivery-arrow" aria-hidden />
                 <Form layout="vertical" component="div">
                   <Form.Item label={<span><UserOutlined /> Recipient</span>} required validateStatus={errRcp ? 'error' : undefined} help={errRcp ? 'Choose who should receive the request email.' : undefined}>
-                    <CalmSelect<string> placeholder="Select recipient" value={recipient} onChange={(v) => { touch(); setRecipient(v); }} options={CONTACTS.map((c) => ({ value: c.e, label: c.e }))} />
+                    <CalmSelect<string> placeholder="Select recipient" value={recipient} onChange={(v) => { touch(); setRecipient(v); }} options={recipients.map((c) => ({ value: c.e!, label: c.e! }))} />
                   </Form.Item>
                 </Form>
               </div>

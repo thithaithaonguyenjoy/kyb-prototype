@@ -176,10 +176,9 @@ export const aptviseTheme: ThemeConfig = {
     },
     Notification: {
       width: 384,
-      colorSuccessBg: 'transparent',
-      colorErrorBg: 'transparent',
-      colorInfoBg: 'transparent',
-      colorWarningBg: 'transparent',
+      // Figma sets Notification/color*Bg to transparent, meaning "no tinted background".
+      // In antd 6 these tokens paint the whole notice, so leave them unset: the notice
+      // then uses colorBgElevated (white), which is what the design shows.
     },
     Segmented: {
       trackBg: gray[2],

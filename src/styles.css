@@ -9,7 +9,7 @@ body { margin: 0; -webkit-font-smoothing: antialiased; }
 .strip { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 4px 20px; min-height: 41px; background: #1f2937; color: #e5e7eb; font-size: 13px; line-height: 20px; }
 .strip b { color: #fff; font-weight: 600; }
 .strip span { color: #9ca3af; }
-.strip .strip-reset { margin-inline-start: auto; }
+.strip .strip-actions { margin-inline-start: auto; display: flex; gap: 8px; }
 
 /* side nav */
 .side { border-inline-end: 1px solid #e8eaed; }
@@ -99,3 +99,25 @@ body { margin: 0; -webkit-font-smoothing: antialiased; }
 
 /* required mark after the label (Figma ".Required Mark") */
 .required-mark { color: #e02424; margin-inline-start: 4px; }
+
+/* overview: risk rating (Figma "Overall risk rating") */
+.risk-labels { font-size: 11px; line-height: 18px; letter-spacing: .02em; text-transform: uppercase; color: #374151; }
+.risk-word { font-size: 24px; line-height: 32px; font-weight: 600; }
+.risk-score { font-size: 16px; line-height: 24px; font-weight: 600; }
+.risk-bar { position: relative; height: 3px; margin: 12px 6px 0; border-radius: 2px; background: linear-gradient(90deg, #16ab7d 0%, #faad14 50%, #e02424 100%); }
+.risk-bar.is-empty { background: #e8eaed; }
+.risk-marker { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; border: 1.5px solid #b0b4bc; box-shadow: 0 1px 2px #0000001a; }
+.profile { display: flex; flex-direction: column; font-size: 12px; line-height: 20px; color: #4b5563; }
+.profile b { font-size: 14px; line-height: 22px; font-weight: 500; color: #1f2937; }
+
+/* overview: sanction screening rows */
+.screen-row { padding: 8px 8px 8px 16px; border: 1px solid #e8eaed; border-radius: 8px; }
+.screen-row b { font-weight: 500; }
+.screen-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+
+/* eKYC */
+.ekyc .ant-descriptions-item-label { color: #1f2937 !important; font-weight: 500; }
+.ekyc .ant-descriptions-item-content { color: #4b5563 !important; }
+.cases-table .ant-table-thead th { white-space: normal; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.check-item { transition: color .3s; }
